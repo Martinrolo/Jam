@@ -8,11 +8,11 @@ require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 const PORT = process.env.PORT || 8888;
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
-const redirect_uri = `http://127.0.0.1:5173`;
+const redirect_uri = process.env.redirect_uri;
 let accessToken;
 
 const app = express();
-app.use(cors({ origin: "http://127.0.0.1:5173" }));
+app.use(cors({ origin: true }));
 app.use(express.json());
 
 app.get("/requestAuthorization", (req, res) => {
@@ -82,6 +82,6 @@ app.get("/getProfile", async (req, res) => {
     res.json(data);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on ${PORT}`);
 });
