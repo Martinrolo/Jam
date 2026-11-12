@@ -56,7 +56,7 @@ async function getAccessToken()
 }
 
 
-function App() {
+function RequireAuth() {
     const [status, setStatus] = useState<string | null>(null);
     const handled = useRef(false);
 
@@ -108,4 +108,4 @@ function App() {
     )
 }
 
-export default App
+export default RequireAuth
