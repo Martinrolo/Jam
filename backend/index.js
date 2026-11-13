@@ -30,7 +30,7 @@ app.get("/requestAuthorization", (req, res) => {
     const params = new URLSearchParams({
         response_type: 'code',
         client_id: clientId,
-        scope: 'user-read-private user-read-email user-read-currently-playing user-read-playback-state user-modify-playback-state',
+        scope: 'streaming playlist-read-private user-read-private user-read-email user-read-currently-playing user-read-playback-state user-modify-playback-state',
         redirect_uri: encodeURI(redirect_uri), 
         state: state
     });
@@ -116,56 +116,22 @@ app.get("/getQueue", async (req, res) => {
 });
 
 
+app.get("/getPlaylistSongs", async (req, res) => {
+    const response = await fetch(
+        'https://api.spotify.com/v1/playlists/7sqrvJMTjTuusLMbGLbMcj/items?limit=50',
+        { headers: { Authorization: 'Bearer ' + accessToken } }
+    );
 
-
-
-
-
-
-
-
-
-app.post("/addToQueue", async (req, res) => {
-    try {
-        const trackUri = "spotify:track:4iV5W9uYEdYUVa79Axb7Rh";
-
-        const params = new URLSearchParams({ uri: trackUri });
-        const url = "https://api.spotify.com/v1/me/player/queue?" + params.toString();
-        console.log("Calling:", url);
-
-        const response = await fetch(url, {
-            method: "POST",
-            headers: { Authorization: "Bearer " + accessToken },
-        });
-
-        const text = await response.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-
-        console.log("ADD TO QUEUE RESPONSE:", response.status, data);
-
-        if (!response.ok) return res.status(response.status).json(data);
-
-        res.sendStatus(204);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Failed to add track to queue" });
+    const data = await response.json();
+    if (!response.ok) {
+        console.error(response.status, data);
+        return res.status(response.status).json(data);
     }
+
+    // newer responses use .item, older ones use .track
+    const tracks = data.items.map(i => i.item ?? i.track);
+    res.json(tracks);
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on ${PORT}`);
