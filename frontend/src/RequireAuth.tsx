@@ -42,11 +42,11 @@ async function getAccessToken()
 
     console.log(`ACCESS TOKEN RECEIVED: ${access_token}`)
 
-    const res2 = await fetch(`${API}/getProfile`);
+    const res2 = await fetch(`${API}/getQueue`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data2 = await res2.json();
 
-    console.log("PROFILE DATA RECEIVED:")
+    console.log("DATA RECEIVED:")
     console.log(data2)
 
     // window.location.href = data2.url;
@@ -72,17 +72,16 @@ function RequireAuth() {
             return;
         }
 
-        //remove the params so a refresh doesn't reuse the single-use code
         window.history.replaceState({}, "", window.location.pathname);
 
         if (error) {
-        setStatus(`Spotify denied access: ${error}`);
-        return;
+            setStatus(`Spotify denied access: ${error}`);
+            return;
         }
 
         if (state !== sessionStorage.getItem("state")) {
-        setStatus("State mismatch, aborting");
-        return;
+            setStatus("State mismatch, aborting");
+            return;
         }
 
         console.log("CODE AND STATE:", code, state);
