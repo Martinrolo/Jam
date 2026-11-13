@@ -4,3 +4,9 @@ export interface TrackInfo {
     artists: { name: string }[];
     album: { name: string };
 }
+
+export interface TokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}

@@ -11,8 +11,7 @@ interface Track {
     album: { name: string };
 }
 
-// function WebPlayback(props) {
-function WebPlayback(props: { token : string }) {
+function WebPlayback() {
     const [playlistSong, setPlaylistSong] = useState<Track[]>([]);
     const [error, setError] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(true);
@@ -24,7 +23,6 @@ function WebPlayback(props: { token : string }) {
             if (!res.ok)
             {
                 setError("server error");
-                return;
             }
 
         

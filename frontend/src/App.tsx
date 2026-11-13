@@ -2,29 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import './App.css'
 import Login from "./Login";
 import WebPlayback from "./WebPlayer";
+import Dashboard from "./Dashboard";
 
-const API = '/api'
 
 function App() {
-
-    const [token, setToken] = useState('');
-
-    useEffect(() => {
-        console.log("IN APP")
-        async function getToken() {
-            const response = await fetch(`${API}/getToken`);
-            const json = await response.json();
-            console.log(json.access_token)
-            setToken(json.access_token);
-        }
-
-        getToken();
-
-    }, []);
+    //If we are logged in, there is a code in the URL, to use to get our access token
+    const code = new URLSearchParams(window.location.search).get("code")
 
     return (
         <>
-            { token === undefined ? <Login onToken={setToken} /> : <WebPlayback token={token} /> }
+            { code === null ? <Login /> : <Dashboard code={code} /> }
         </>
     );
 }

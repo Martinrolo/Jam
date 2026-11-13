@@ -1,29 +1,20 @@
 const cors = require("cors");
 const crypto = require("crypto");
 const express = require("express");
-const querystring = require("querystring");
+const SpotifyWebApi = require("spotify-web-api-node")
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const PORT = process.env.PORT || 8888;
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
-const redirect_uri = process.env.redirect_uri;
-let accessToken;
+const redirect_uri = process.env.REDIRECT_URI;
 
 const app = express();
 app.use(cors({ origin: true }));
 app.use(express.json());
 
-
-app.get('/getToken', (req, res) => {
-  res.json(
-     {
-        access_token: accessToken
-     })
-})
-
-
+//Request the authorisation, then redirect to the login page
 app.get("/requestAuthorization", (req, res) => {
     const state = crypto.randomBytes(8).toString('hex');
 
@@ -41,82 +32,73 @@ app.get("/requestAuthorization", (req, res) => {
     });
 });
 
+app.post("/login", (req, res) => {
+    const code = req.body.code
+    const spotifyApi = new SpotifyWebApi({
+        redirectUri: process.env.REDIRECT_URI,
+        clientId: process.env.CLIENT_ID,
+        clientSecret: process.env.CLIENT_SECRET,
+    })
 
-app.post("/getAccessToken", async (req, res) => {
-    const { code } = req.body;
+    spotifyApi
+        .authorizationCodeGrant(code)
+            .then(data => {
+            res.json({
+                accessToken: data.body.access_token,
+                refreshToken: data.body.refresh_token,
+                expiresIn: data.body.expires_in,
+            })
+            })
+            .catch(err => {
+            console.error("Token exchange failed:", err.statusCode, err.body);
+            res.status(400).json({ error: err.body?.error_description || "token exchange failed" });
+            })
+})
 
-    if (!code) return res.status(400).json({ error: "Missing code" });
+app.post("/refresh", (req, res) => {
+    const refreshToken = req.body.refreshToken
+    const spotifyApi = new SpotifyWebApi({
+        redirectUri: process.env.REDIRECT_URI,
+        clientId: process.env.CLIENT_ID,
+        clientSecret: process.env.CLIENT_SECRET,
+        refreshToken,
+    })
 
-    try
-    {
-        const response = await fetch("https://accounts.spotify.com/api/token", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded",
-                Authorization:
-                "Basic " +
-                Buffer.from(`${clientId}:${clientSecret}`).toString("base64"),
-            },
-            body: new URLSearchParams({
-                code,
-                redirect_uri,
-                grant_type: "authorization_code",
-            }),
-        });
-
-        const data = await response.json();
-        accessToken = data.access_token;
-
-        if(!response.ok) return res.status(response.status).json(data);
-
-        res.json(data);
-    } 
-    catch (err)
-    {
-        res.status(500).json({ error: "Token exchange failed"});
-    }
-});
-
-
-app.get("/getProfile", async (req, res) => {
-    const response = await fetch('https://api.spotify.com/v1/me', {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
-        }
-    });
-
-    const data = await response.json();
-    res.json(data);
-});
-
-app.get("/getDevices", async (req, res) => {
-    const response = await fetch('https://api.spotify.com/v1/me/player/devices', {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
-        }
-    });
-
-    const data = await response.json();
-    res.json(data);
-});
+    spotifyApi
+        .refreshAccessToken()
+        .then(data => {
+        res.json({
+            accessToken: data.body.access_token,
+            expiresIn: data.body.expires_in,
+        })
+        })
+        .catch(err => {
+            console.log(err)
+            res.sendStatus(400)
+        })
+})
 
 
-app.get("/getQueue", async (req, res) => {
-    const response = await fetch('https://api.spotify.com/v1/me/player/queue', {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
-        }
-    });
-
-    const data = await response.json();
-
-    console.log(data)
-
-    res.json(data);
-});
+//TODO: Change to use API instead of making headers myself
 
 
-app.get("/getPlaylistSongs", async (req, res) => {
+
+
+// app.get("/getProfile", async (req, res) => {
+//     const response = await fetch('https://api.spotify.com/v1/me', {
+//         headers: {
+//             Authorization: 'Bearer ' + serverAccessToken
+//         }
+//     });
+
+//     const data = await response.json();
+//     res.json(data);
+// });
+
+
+app.post("/getPlaylistSongs", async (req, res) => {
+    const accessToken = req.body.accessToken
+
     const response = await fetch(
         'https://api.spotify.com/v1/playlists/7sqrvJMTjTuusLMbGLbMcj/items?limit=50',
         { headers: { Authorization: 'Bearer ' + accessToken } }
