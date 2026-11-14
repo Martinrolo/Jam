@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Track } from "../misc/types";
-const API = "/api";
+import { API } from "../misc/constants";
 
 export function usePlayListSongs(accessToken : string)
 {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import type { TokenResponse } from "./misc/types";
-const API = '/api';
+import { API } from "./misc/constants";
 
 async function getToken(code: string): Promise<TokenResponse> {
     const res = await fetch(`${API}/login`, {

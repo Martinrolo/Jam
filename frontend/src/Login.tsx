@@ -1,4 +1,4 @@
-const API = '/api';
+import { API } from "./misc/constants";
 
 async function login() {
     const res = await fetch(`${API}/requestAuthorization`);

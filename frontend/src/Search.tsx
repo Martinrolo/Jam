@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, Form } from "react-bootstrap";
 import type { Track } from "./misc/types";
 import SearchResult from "./SearchResult";
-const API = '/api';
+import { API } from "./misc/constants";
+import { useSearchSongs } from "./hooks/useSearchSongs";
 
 interface SearchProps {
     accessToken: string
@@ -10,42 +11,7 @@ interface SearchProps {
 
 export default function Search({ accessToken }: SearchProps)
 {
-    const [searchText, setSearchText] = useState("");
-    const [searchResults, setSearchResults] = useState<Track[]>([]);
-
-    //TODO: Set this in custom hook
-    //Get tracks when typing search text
-    useEffect(() => {
-        if(!searchText) return setSearchResults([]);
-
-        async function searchTracks(searchText: string)
-        {
-            try {
-                const res = await fetch(`${API}/search`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ accessToken, searchText }),
-                });
-
-                if (!res.ok) console.log("Error");
-
-                setSearchResults(await res.json());
-
-                console.log(searchResults)
-
-                //TODO: Set songs in container
-                //TODO: Create interface for search results data
-
-                // setSongs(await res.json());
-                // setLoading(false);
-            } catch (err) {
-                console.log("Error")
-            }
-        }
-
-        searchTracks(searchText);
-    }, [searchText]);
-
+    const { searchText, setSearchText, searchResults } = useSearchSongs(accessToken);
     return (
         <>
             <Container>

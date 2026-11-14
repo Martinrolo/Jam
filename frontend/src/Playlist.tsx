@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Song from "./Song";
-const API = '/api';
 
 import './Song.css'
 import { moveItem } from "./misc/utils";

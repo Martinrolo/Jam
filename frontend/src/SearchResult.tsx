@@ -7,7 +7,7 @@ interface SearchResultProps {
 function SearchResult({ track }: SearchResultProps) {
     return (
         <>
-            <div>
+            <div className='song-card'>
                 <div className="song-info">
                     <img className="song-image" src={track.album.images[2].url}/>
                     <h3 className="song-name">{track.name}</h3>

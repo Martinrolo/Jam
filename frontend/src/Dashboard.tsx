@@ -5,8 +5,6 @@ import Playlist from "./Playlist";
 import './Song.css'
 import Search from "./Search";
 
-const API = '/api';
-
 export default function Dashboard({ code }: { code: string }) {
     //get the accessToken to make requests
     const { accessToken : freshToken, error } = useAuth(code);
