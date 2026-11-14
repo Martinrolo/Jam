@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import type { TokenResponse } from "./types";
+import type { TokenResponse } from "./misc/types";
 const API = '/api';
 
 async function getToken(code: string): Promise<TokenResponse> {
