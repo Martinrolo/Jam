@@ -78,23 +78,5 @@
   .song-card:hover, .btn:hover { transform: none; }
 }
 
-/* Reorder handle */
-.drag-handle {
-  display: grid;
-  place-items: center;
-  padding: 6px 2px;
-  background: none;
-  border: none;
-  color: #777;
-  cursor: grab;
-  touch-action: none; /* lets touch drag without scrolling */
-  flex-shrink: 0;
-}
-.drag-handle:hover { color: #fff; }
-.drag-handle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
-.song-card.is-dragging {
-  background: #2c2c2c;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  cursor: grabbing;
-}
-.song-card.is-dragging .drag-handle { cursor: grabbing; color: #fff; }
+.song-card.dragging { opacity: 0.4; }
+.song-card { cursor: grab; }

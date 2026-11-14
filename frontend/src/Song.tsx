@@ -1,30 +1,37 @@
-import type { TrackInfo } from './types';
+import type { Track } from './types';
 
-function Song({ track }: { track: TrackInfo }) {
+interface SongProps {
+    track: Track;
+    index: number;
+    isDragged: boolean;
+    onDragStart: (index: number) => void;
+    onDragEnter: (index: number) => void;
+    onDragEnd: () => void;
+}
+
+function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd }: SongProps) {
     return (
-        <div className="song-card">
-            {/* <img className="song-img" src={image} alt={`${name} cover`} /> */}
-        
-            <div className="song-info">
-                <h3 className="song-name">{track.name}</h3>
-                <p className="song-artist">{track.artists.map((a) => a.name).join(", ")}</p>
+        <>
+            <div
+                className={`song-card ${isDragged ? "dragging" : ""}`}
+                draggable
+                onDragStart={() => onDragStart(index)}
+                onDragEnter={() => onDragEnter(index)}
+                onDragOver={(e) => e.preventDefault()} // required to allow dropping
+                onDragEnd={onDragEnd}
+            >
+                <div className="song-info">
+                    <h3 className="song-name">{track.name}</h3>
+                    <p className="song-artist">{track.artists.map((a) => a.name).join(", ")}</p>
+                </div>
+
+                <div className="song-actions">
+                    <button type="button" className="btn btn-primary">Button1</button>
+                    <button type="button" className="btn btn-secondary">Button2</button>
+                </div>
             </div>
-        
-            <div className="song-actions">
-                <button type="button" className="btn btn-primary" onClick={onSkip}>
-                {"Button1"}
-                </button>
-                <button type="button" className="btn btn-secondary" onClick={onSkip}>
-                {"Button2"}
-                </button>
-            </div>
-        </div>
+        </>
     );
-
-    function onSkip()
-    {
-
-    }
 }
 
 export default Song;

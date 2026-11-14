@@ -8,7 +8,7 @@ export default function Player({ accessToken, trackUri }: { accessToken : string
     useEffect(() => {
         if (trackUri) setPlay(true);
     }, [trackUri]);
-
+    
       if (!accessToken) return null
     return (
         <SpotifyPlayer
