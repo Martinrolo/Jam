@@ -13,7 +13,8 @@
     "cloudflared": "^0.7.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "react-spotify-web-playback": "^0.9.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
