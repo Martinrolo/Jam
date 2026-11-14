@@ -3,6 +3,7 @@ import useAuth from "./Auth"
 import Player from "./Player"
 import Playlist from "./Playlist";
 import './Song.css'
+import Search from "./Search";
 
 const API = '/api';
 
@@ -37,6 +38,9 @@ export default function Dashboard({ code }: { code: string }) {
         <>
             <h2>Welcome to dashboard</h2>
             <button onClick={logout}>Log out</button>
+            <div>
+                <Search accessToken={accessToken}/>
+            </div>
 
             <div>
                 <Player accessToken={accessToken} trackUri={"spotify:track:4uLU6hMCjMI75M1A2tKUQC"} />

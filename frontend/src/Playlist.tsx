@@ -23,6 +23,9 @@ export default function Playlist({ accessToken }: PlaylistProps)
         //Reorder songs, set the item's new index
         setSongs((prev) => moveItem(prev, oldDragIndex, newDragIndex));
         setOldDragIndex(newDragIndex); 
+
+
+        //TODO: If index changed, call API to change order of playlist
     };
 
     //error/state handling
