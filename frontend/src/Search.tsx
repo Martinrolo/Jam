@@ -26,7 +26,7 @@ export default function Search()
                 {/* TODO: Create song component with button to add to playlist */}
 
                 {searchResults.map((track) => (
-                    <SearchResult track={track}/>
+                    <SearchResult key={track.id} track={track}/>
                 ))}
             </div>
         </>

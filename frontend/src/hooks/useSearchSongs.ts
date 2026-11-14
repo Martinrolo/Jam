@@ -8,7 +8,13 @@ export function useSearchSongs(accessToken : string)
     const [searchResults, setSearchResults] = useState<Track[]>([]);
 
     useEffect(() => {
-        if(!searchText) return setSearchResults([]);
+        if(!searchText) 
+        {
+            setSearchResults([]);
+            return;
+        }
+
+        let ignoreResult = false;
 
         async function searchTracks(searchText: string)
         {
@@ -21,7 +27,7 @@ export function useSearchSongs(accessToken : string)
 
                 if (!res.ok) console.log("Error");
 
-                setSearchResults(await res.json());
+                if(!ignoreResult) setSearchResults(await res.json());
                 console.log(searchResults)
 
             } catch (err) {
@@ -30,7 +36,9 @@ export function useSearchSongs(accessToken : string)
         }
 
         searchTracks(searchText);
-        return;
+        return () => {
+            ignoreResult = true;
+        };
     }, [searchText]);
 
     return { searchText, setSearchText, searchResults };
