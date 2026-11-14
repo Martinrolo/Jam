@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { Container, Form } from "react-bootstrap";
-import type { Track } from "./misc/types";
 import SearchResult from "./SearchResult";
-import { API } from "./misc/constants";
 import { useSearchSongs } from "./hooks/useSearchSongs";
+import { useAccessToken } from "./contexts/AuthContext";
 
 interface SearchProps {
     accessToken: string
 }
 
-export default function Search({ accessToken }: SearchProps)
+export default function Search()
 {
+    const accessToken = useAccessToken();
     const { searchText, setSearchText, searchResults } = useSearchSongs(accessToken);
     return (
         <>

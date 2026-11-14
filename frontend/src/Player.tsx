@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import SpotifyPlayer from "react-spotify-web-playback"
+import { useAccessToken } from "./contexts/AuthContext";
 
-export default function Player({ accessToken, trackUri }: { accessToken : string, trackUri : string } )
+export default function Player({ trackUri }: { trackUri : string } )
 {
+    const accessToken = useAccessToken();
     const [play, setPlay] = useState(false);
 
     useEffect(() => {

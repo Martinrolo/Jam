@@ -4,13 +4,13 @@ import Song from "./Song";
 import './Song.css'
 import { moveItem } from "./misc/utils";
 import { usePlayListSongs } from "./hooks/usePlaylistSongs";
+import { useAccessToken } from "./contexts/AuthContext";
 
-interface PlaylistProps {
-  accessToken: string;
-}
 
-export default function Playlist({ accessToken }: PlaylistProps)
+export default function Playlist()
 {
+    const accessToken = useAccessToken();
+    
     //Playlist states (hook to get songs)
     const { songs, setSongs, loading, error } = usePlayListSongs(accessToken);
     const [oldDragIndex, setOldDragIndex] = useState<number | null>(null);
