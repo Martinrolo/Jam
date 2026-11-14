@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Container, Form } from "react-bootstrap";
+import type { Track } from "./misc/types";
+import SearchResult from "./SearchResult";
 const API = '/api';
 
 interface SearchProps {
@@ -9,8 +11,9 @@ interface SearchProps {
 export default function Search({ accessToken }: SearchProps)
 {
     const [searchText, setSearchText] = useState("");
-    const [searchResults, setSearchResults] = useState([]);
+    const [searchResults, setSearchResults] = useState<Track[]>([]);
 
+    //TODO: Set this in custom hook
     //Get tracks when typing search text
     useEffect(() => {
         if(!searchText) return setSearchResults([]);
@@ -26,14 +29,13 @@ export default function Search({ accessToken }: SearchProps)
 
                 if (!res.ok) console.log("Error");
 
-                const data = await res.json();
-                console.log(data)
+                setSearchResults(await res.json());
 
-                setSearchResults(data);
+                console.log(searchResults)
 
                 //TODO: Set songs in container
                 //TODO: Create interface for search results data
-                
+
                 // setSongs(await res.json());
                 // setLoading(false);
             } catch (err) {
@@ -55,8 +57,10 @@ export default function Search({ accessToken }: SearchProps)
                 />
             </Container>
             <div className="search-results">
+                {/* TODO: Create song component with button to add to playlist */}
+
                 {searchResults.map((track) => (
-                    track
+                    <SearchResult track={track}/>
                 ))}
             </div>
         </>

@@ -2,7 +2,7 @@ import { Router } from 'express'
 import SpotifyWebApi from 'spotify-web-api-node';
 
 let searchRouter = Router()
-    .post("/search", (req, res) => {
+    .post("/search", async (req, res) => {
         const accessToken = req.body.accessToken;
         const searchText = req.body.searchText;
 
@@ -11,15 +11,13 @@ let searchRouter = Router()
         })
         spotifyApi.setAccessToken(accessToken);
 
-        spotifyApi
-            .searchTracks(searchText)
-            .then(data => {
-                res.json({data})
-            })
-            .catch(err => {
-                console.log(err)
-                res.sendStatus(400)
-            })
+        try {
+            const data = await spotifyApi.searchTracks(searchText);
+            res.json(data.body.tracks.items);
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(err.statusCode ?? 400);
+        }
 });
 
 export { searchRouter };
