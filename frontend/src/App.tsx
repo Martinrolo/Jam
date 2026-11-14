@@ -8,29 +8,12 @@ function App() {
     const code = new URLSearchParams(window.location.search).get("code")
     const accessToken = localStorage.getItem("accessToken");
 
+    if(code === null && accessToken === null)
+    {
+        return <Login />;
+    }
 
-    console.log("TOKEN: " + accessToken)
-    // localStorage.setItem("accessToken", "TEST");
-    //TODO: Mettre le accesstoken dans le storage
-
-
-    // if(code === null && accessToken === null)
-    // {
-    //     return <Login />;
-    // }
-
-    // return <Dashboard code={code} />;
-
-    return (
-        <>
-            { code === null ? <Login /> : <Dashboard code={code} /> }
-
-
-            {/* { localStorage.getItem("accessToken") === null ? <Login /> : <Dashboard code={code} /> } */}
-
-            {/* //TODO: Faire storage de token, redirect si expire */}
-        </>
-    );
+    return <Dashboard code={code} />;
 }
 
 export default App;
