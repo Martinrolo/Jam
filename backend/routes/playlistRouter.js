@@ -39,7 +39,6 @@ let playlistRouter = Router()
         const rangeStart = req.body.rangeStart
         const insertBefore = req.body.insertBefore
         const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
-        console.log("REORDERING: " + rangeStart + " " + insertBefore + 1)
 
         try {
             const response = await fetch(

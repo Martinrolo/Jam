@@ -14,8 +14,8 @@ export default function Playlist()
     
     //Playlist states (hook to get songs)
     const { songs, setSongs, loading, error } = usePlaylistSongs(accessToken);
-    const [oldDragIndex, setOldDragIndex] = useState<number | null>(null);
-    const [startDragIndex, setStartDragIndex] = useState<number>(0);
+    const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
+    const [startDragIndex, setStartDragIndex] = useState<number>(-1);
 
     const handleDragStart = (index: number) => {
         setStartDragIndex(index);
@@ -24,7 +24,7 @@ export default function Playlist()
 
     //Dragging songs
     const handleDragEnter = (newDragIndex: number) => {
-        if (oldDragIndex === null || oldDragIndex === newDragIndex) return;
+        if (oldDragIndex === -1 || oldDragIndex === newDragIndex) return;
 
         //Reorder playlist UI, set the item's new index
         setSongs((prev) => moveItem(prev, oldDragIndex, newDragIndex));
@@ -34,13 +34,13 @@ export default function Playlist()
 
     const handleDragEnd = () => {
         //set the final drag index
-        let finalDragIndex;
+        let finalDragIndex = 0;
         if(startDragIndex < oldDragIndex) finalDragIndex = oldDragIndex + 1;
         else finalDragIndex = oldDragIndex
 
         //reorder the playlist
         reorderPlaylist(accessToken, startDragIndex, finalDragIndex);
-        setOldDragIndex(null)
+        setOldDragIndex(-1)
     }
 
     //error/state handling
