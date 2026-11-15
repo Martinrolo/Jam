@@ -16,6 +16,7 @@ export default function Player({ trackUri }: { trackUri : string } )
         <SpotifyPlayer
             token={accessToken}
             showSaveIcon
+            initialVolume={50}
             callback={state => {
                 if (!state.isPlaying) setPlay(false)
             }}

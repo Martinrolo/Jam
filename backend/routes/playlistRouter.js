@@ -1,4 +1,9 @@
 import { Router } from 'express'
+import SpotifyWebApi from 'spotify-web-api-node';
+
+const spotifyApi = new SpotifyWebApi({
+    clientId: process.env.CLIENT_ID,
+})
 
 let playlistRouter = Router()
     .get("/getProfile", async (req, res) => {
@@ -25,10 +30,48 @@ let playlistRouter = Router()
             return res.status(response.status).json(data);
         }
 
-        //newer responses use .item, older ones use .track
+        // newer responses use .item, older ones use .track
         const tracks = data.items.map(i => i.item ?? i.track);
         res.json(tracks);
-});
+    })
+    .put("/reorderPlaylist", async (req, res) => {
+        const accessToken = req.body.accessToken
+        const rangeStart = req.body.rangeStart
+        const insertBefore = req.body.insertBefore
+        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
+        console.log("REORDERING: " + rangeStart + " " + insertBefore + 1)
+
+        try {
+            const response = await fetch(
+                `https://api.spotify.com/v1/playlists/${playlistId}/items`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        range_start: rangeStart,
+                        insert_before: insertBefore,
+                        range_length: 1,
+                    }),
+                }
+            );
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                console.error("Spotify error:", res.status, body);
+                return res.status(res.status).json(body);
+            }
+
+            res.json(body); 
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(500);
+        }
+    })
+
 
 
 export { playlistRouter }

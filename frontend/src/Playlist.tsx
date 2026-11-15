@@ -3,8 +3,9 @@ import Song from "./Song";
 
 import './Song.css'
 import { moveItem } from "./misc/utils";
-import { usePlayListSongs } from "./hooks/usePlaylistSongs";
+import { usePlayListSongs as usePlaylistSongs } from "./hooks/usePlaylistSongs";
 import { useAccessToken } from "./contexts/AuthContext";
+import { reorderPlaylist } from "./hooks/useReorderPlaylist";
 
 
 export default function Playlist()
@@ -12,20 +13,35 @@ export default function Playlist()
     const accessToken = useAccessToken();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error } = usePlayListSongs(accessToken);
+    const { songs, setSongs, loading, error } = usePlaylistSongs(accessToken);
     const [oldDragIndex, setOldDragIndex] = useState<number | null>(null);
+    const [startDragIndex, setStartDragIndex] = useState<number>(0);
+
+    const handleDragStart = (index: number) => {
+        setStartDragIndex(index);
+        setOldDragIndex(index);
+    }
 
     //Dragging songs
     const handleDragEnter = (newDragIndex: number) => {
         if (oldDragIndex === null || oldDragIndex === newDragIndex) return;
 
-        //Reorder songs, set the item's new index
+        //Reorder playlist UI, set the item's new index
         setSongs((prev) => moveItem(prev, oldDragIndex, newDragIndex));
         setOldDragIndex(newDragIndex); 
-
-
-        //TODO: If index changed, call API to change order of playlist
     };
+
+
+    const handleDragEnd = () => {
+        //set the final drag index
+        let finalDragIndex;
+        if(startDragIndex < oldDragIndex) finalDragIndex = oldDragIndex + 1;
+        else finalDragIndex = oldDragIndex
+
+        //reorder the playlist
+        reorderPlaylist(accessToken, startDragIndex, finalDragIndex);
+        setOldDragIndex(null)
+    }
 
     //error/state handling
     if (loading) return <p>Loading…</p>;
@@ -40,9 +56,9 @@ export default function Playlist()
                         track={track}
                         index={index}
                         isDragged={oldDragIndex === index}
-                        onDragStart={setOldDragIndex}
+                        onDragStart={handleDragStart}
                         onDragEnter={handleDragEnter}
-                        onDragEnd={() => setOldDragIndex(null)}
+                        onDragEnd={handleDragEnd}
                     />
                 ))}
             </div>

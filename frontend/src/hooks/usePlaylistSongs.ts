@@ -8,6 +8,7 @@ export function usePlayListSongs(accessToken : string)
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    //Only gets called when access token changes
     useEffect( () => {
         if(!accessToken) return;
         

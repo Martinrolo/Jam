@@ -9,7 +9,7 @@ let authenticationRouter = Router()
         const params = new URLSearchParams({
             response_type: 'code',
             client_id: process.env.CLIENT_ID,
-            scope: 'streaming playlist-read-private user-read-private user-read-email user-library-modify user-read-currently-playing user-library-read user-read-playback-state user-modify-playback-state',
+            scope: 'streaming playlist-modify-public playlist-modify-private playlist-read-private user-read-private user-read-email user-library-modify user-read-currently-playing user-library-read user-read-playback-state user-modify-playback-state',
             redirect_uri: encodeURI(process.env.REDIRECT_URI), 
             state: state
         });
