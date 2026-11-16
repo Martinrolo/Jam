@@ -5,10 +5,10 @@ import { useSearchSongs } from "./hooks/useSearchSongs";
 import { useAccessToken } from "./contexts/AuthContext";
 
 interface SearchProps {
-    accessToken: string
+    refresh: () => void | Promise<void>;
 }
 
-export default function Search()
+export default function Search({ refresh }: SearchProps)
 {
     const accessToken = useAccessToken();
     const { searchText, setSearchText, searchResults } = useSearchSongs(accessToken);
@@ -26,7 +26,7 @@ export default function Search()
                 {/* TODO: Create song component with button to add to playlist */}
 
                 {searchResults.map((track) => (
-                    <SearchResult key={track.id} track={track}/>
+                    <SearchResult key={track.id} track={track} refresh={refresh}/>
                 ))}
             </div>
         </>

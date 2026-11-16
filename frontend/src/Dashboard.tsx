@@ -5,6 +5,7 @@ import Playlist from "./Playlist";
 import './Song.css'
 import Search from "./Search";
 import { AuthProvider } from "./contexts/AuthContext";
+import PlaylistContainer from "./PlaylistContainer";
 
 export default function Dashboard({ code }: { code: string }) {
     //get the accessToken to make requests
@@ -38,17 +39,7 @@ export default function Dashboard({ code }: { code: string }) {
             <AuthProvider accessToken={accessToken}>
                 <h2>Welcome to dashboard</h2>
                 <button onClick={logout}>Log out</button>
-                <div>
-                    <Search/>
-                </div>
-
-                <div>
-                    <Player trackUri={"spotify:track:4uLU6hMCjMI75M1A2tKUQC"} />
-                </div>
-
-                <div>
-                    <Playlist/>
-                </div>
+                <PlaylistContainer/>
             </AuthProvider>
         </>
     )

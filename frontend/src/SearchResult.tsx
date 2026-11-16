@@ -3,11 +3,14 @@ import { API } from './misc/constants';
 import { useAccessToken } from './contexts/AuthContext';
 
 interface SearchResultProps {
-    track: Track;
+    track: Track,
+    refresh: () => void | Promise<void>;
 }
 
-function SearchResult({ track }: SearchResultProps) {
+function SearchResult({ track, refresh }: SearchResultProps) {
     const accessToken = useAccessToken();
+
+    //TODO: Move to custon hook
     const addSong = async (trackId: string) => {
         console.log("ADD SONG " + trackId)
 
@@ -21,6 +24,7 @@ function SearchResult({ track }: SearchResultProps) {
                 }),
             });
             res.json();
+            await refresh();
     
         } catch (err) {
             throw new Error("Reordering playlist error");

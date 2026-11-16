@@ -9,14 +9,26 @@ import { useSetPlaylistSongs } from "./hooks/useSetPlaylist";
 import { useAccessToken } from "./contexts/AuthContext";
 import { reorderPlaylist } from "./hooks/useReorderPlaylist";
 import { clearPlaylist } from "./hooks/useClearPlaylist";
+import type { Track } from "./misc/types";
 
+interface PlaylistProps {
+    songs: Track[],
+    setSongs: React.Dispatch<React.SetStateAction<Track[]>>,
+    loading: boolean,
+    error: string,
+    refresh: () => void | Promise<void>
+}
 
-export default function Playlist()
+export default function Playlist({songs,
+    setSongs,
+    loading,
+    error,
+    refresh
+}: PlaylistProps)
 {
     const accessToken = useAccessToken();
     
-    //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken);
+    //Hooks for song reordering
     const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
     const [startDragIndex, setStartDragIndex] = useState<number>(-1);
 
