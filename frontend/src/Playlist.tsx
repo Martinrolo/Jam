@@ -1,5 +1,7 @@
 import { useState } from "react"
 import Song from "./Song";
+import { API } from './misc/constants';
+
 
 import './Song.css'
 import { moveItem } from "./misc/utils";
@@ -45,22 +47,37 @@ export default function Playlist()
     }
 
     const handleClear = async () => {
-        console.log("HANDLE CLEAR")
-
-        console.log("SONGS")
-        console.log(songs)
-
-        //save songs, set it to empty array
-        const previous = songs;
-        setSongs([]);   
-
+        //Removing songs and refresh list
         try {
             //clear playlist in the API
             await clearPlaylist(accessToken, songs);
+            refresh();
         } catch {
-            setSongs(previous);           
+            console.log("REMOVAL SONG ERROR");      
         }
     };
+
+    const handleRemove = async (trackId: string) => {
+        //TODO: Custom hook for song removal
+        console.log("REMOVE SONG " + trackId)
+
+        try {
+            const res = await fetch(`${API}/deleteSong`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    accessToken,
+                    trackId,
+                }),
+            });
+
+            if (!res.ok) throw new Error("Failed to remove song");
+            refresh();
+
+        } catch (err) {
+            console.log("REMOVAL SONG ERROR");
+        }
+    }
 
     //error/state handling
     if (loading) return <p>Loading…</p>;
@@ -79,6 +96,7 @@ export default function Playlist()
                         onDragStart={handleDragStart}
                         onDragEnter={handleDragEnter}
                         onDragEnd={handleDragEnd}
+                        onRemove={handleRemove}
                     />
                 ))}
             </div>

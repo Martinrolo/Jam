@@ -1,5 +1,4 @@
 import type { Track } from './misc/types';
-import { API } from './misc/constants';
 import { useAccessToken } from './contexts/AuthContext';
 
 interface SongProps {
@@ -9,30 +8,10 @@ interface SongProps {
     onDragStart: (index: number) => void;
     onDragEnter: (index: number) => void;
     onDragEnd: () => void;
+    onRemove: (trackId: string) => void;
 }
 
-function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd }: SongProps) {
-    const accessToken = useAccessToken();
-    
-    const removeSong = async (trackId: string) => {
-        console.log("REMOVE SONG " + trackId)
-
-        try {
-            const res = await fetch(`${API}/deleteSong`, {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    accessToken,
-                    trackId,
-                }),
-            });
-            res.json();
-    
-        } catch (err) {
-            throw new Error("Reordering playlist error");
-        }
-    }
-    
+function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
     return (
         <>
             <div
@@ -54,7 +33,7 @@ function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd }: 
 
 
                     <div className="song-actions">
-                        <button onClick={() => removeSong(track.id)} type="button" className="btn btn-remove">-</button>
+                        <button onClick={() => onRemove(track.id)} type="button" className="btn btn-remove">-</button>
                     </div>
                 </div>
 
