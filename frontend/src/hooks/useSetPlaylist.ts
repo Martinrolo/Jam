@@ -23,7 +23,7 @@ export function useSetPlaylistSongs(accessToken : string)
         } catch {
             setError("Something went wrong.");
         } finally {
-            setLoading(false); // always stop loading, even on error
+            setLoading(false);
         }
     }, [accessToken]);
 
