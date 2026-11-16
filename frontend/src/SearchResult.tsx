@@ -1,10 +1,32 @@
 import type { Track } from './misc/types';
+import { API } from './misc/constants';
+import { useAccessToken } from './contexts/AuthContext';
 
 interface SearchResultProps {
     track: Track;
 }
 
 function SearchResult({ track }: SearchResultProps) {
+    const accessToken = useAccessToken();
+    const addSong = async (trackId: string) => {
+        console.log("ADD SONG " + trackId)
+
+        try {
+            const res = await fetch(`${API}/addSong`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    accessToken,
+                    trackId,
+                }),
+            });
+            res.json();
+    
+        } catch (err) {
+            throw new Error("Reordering playlist error");
+        }
+    }
+
     return (
         <>
             <div className='song-card'>
@@ -19,7 +41,7 @@ function SearchResult({ track }: SearchResultProps) {
 
 
                     <div className="song-actions">
-                        <button type="button" className="btn btn-primary">+</button>
+                        <button onClick={() => addSong(track.id)} type="button" className="btn btn-primary">+</button>
                     </div>
                 </div>
 

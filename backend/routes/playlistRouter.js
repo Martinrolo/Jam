@@ -70,6 +70,39 @@ let playlistRouter = Router()
             res.sendStatus(500);
         }
     })
+    .post("/addSong", async (req, res) => {
+        const accessToken = req.body.accessToken
+        const trackId = req.body.trackId
+        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
+
+        try {
+            const response = await fetch(
+                `https://api.spotify.com/v1/playlists/${playlistId}/items`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        uris: ["spotify:track:" + trackId]
+                    }),
+                }
+            );
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                console.error("Spotify error:", res.status, body);
+                return res.status(res.status).json(body);
+            }
+
+            res.json(body); 
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(500);
+        }
+    })
 
 
 
