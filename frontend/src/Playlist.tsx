@@ -5,7 +5,7 @@ import { API } from './misc/constants';
 
 import './Song.css'
 import { moveItem } from "./misc/utils";
-import { useSetPlaylistSongs as usePlaylistSongs } from "./hooks/useSetPlaylist";
+import { useSetPlaylistSongs } from "./hooks/useSetPlaylist";
 import { useAccessToken } from "./contexts/AuthContext";
 import { reorderPlaylist } from "./hooks/useReorderPlaylist";
 import { clearPlaylist } from "./hooks/useClearPlaylist";
@@ -16,7 +16,7 @@ export default function Playlist()
     const accessToken = useAccessToken();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error, refresh } = usePlaylistSongs(accessToken);
+    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken);
     const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
     const [startDragIndex, setStartDragIndex] = useState<number>(-1);
 
