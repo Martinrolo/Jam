@@ -1,9 +1,5 @@
-import { useEffect, useState, createContext, useContext  } from "react"
+import { useEffect, useState } from "react"
 import useAuth from "./Auth"
-import Player from "./Player"
-import Playlist from "./Playlist";
-import './Song.css'
-import Search from "./Search";
 import { AuthProvider } from "./contexts/AuthContext";
 import PlaylistContainer from "./PlaylistContainer";
 
