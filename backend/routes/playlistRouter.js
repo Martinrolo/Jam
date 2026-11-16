@@ -103,6 +103,41 @@ let playlistRouter = Router()
             res.sendStatus(500);
         }
     })
+    .delete("/deleteSong", async (req, res) => {
+        const accessToken = req.body.accessToken
+        const trackId = req.body.trackId
+        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
+        console.log("DELETING SONG: " + trackId)
+
+        try {
+            const response = await fetch(
+                `https://api.spotify.com/v1/playlists/${playlistId}/items`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        items: [{uri: "spotify:track:" + trackId}]
+                    }),
+                }
+            );
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                console.error("Spotify error:", res.status, body);
+                return res.status(res.status).json(body);
+            }
+
+            res.json(body); 
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(500);
+        }
+    })
+
 
 
 

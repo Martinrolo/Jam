@@ -57,11 +57,11 @@ export default function useAuth(code : string) {
     useEffect(() => {
         if (!refreshToken || !expiresIn) return
         const interval = setInterval(() => {
+            console.log("REFRESHING TOKEN");
             refresh(refreshToken)
                 .then((data) => {
                     setAccessToken(data.accessToken);
                     setExpiresIn(data.expiresIn);
-                    console.log("REFRESHING TOKEN");
                 })
         }, (expiresIn - 60) * 1000)
 
