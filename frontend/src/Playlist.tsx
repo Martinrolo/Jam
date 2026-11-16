@@ -3,9 +3,10 @@ import Song from "./Song";
 
 import './Song.css'
 import { moveItem } from "./misc/utils";
-import { usePlayListSongs as usePlaylistSongs } from "./hooks/usePlaylistSongs";
+import { useSetPlaylistSongs as usePlaylistSongs } from "./hooks/useSetPlaylist";
 import { useAccessToken } from "./contexts/AuthContext";
 import { reorderPlaylist } from "./hooks/useReorderPlaylist";
+import { clearPlaylist } from "./hooks/useClearPlaylist";
 
 
 export default function Playlist()
@@ -13,7 +14,7 @@ export default function Playlist()
     const accessToken = useAccessToken();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error } = usePlaylistSongs(accessToken);
+    const { songs, setSongs, loading, error, refresh } = usePlaylistSongs(accessToken);
     const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
     const [startDragIndex, setStartDragIndex] = useState<number>(-1);
 
@@ -43,12 +44,31 @@ export default function Playlist()
         setOldDragIndex(-1)
     }
 
+    const handleClear = async () => {
+        console.log("HANDLE CLEAR")
+
+        console.log("SONGS")
+        console.log(songs)
+
+        //save songs, set it to empty array
+        const previous = songs;
+        setSongs([]);   
+
+        try {
+            //clear playlist in the API
+            await clearPlaylist(accessToken, songs);
+        } catch {
+            setSongs(previous);           
+        }
+    };
+
     //error/state handling
     if (loading) return <p>Loading…</p>;
     if (error) return <p role="alert">{error}</p>;
 
     return(
         <>
+            <button onClick={handleClear} type="button" className="btn btn-remove">Clear playlist</button>
             <div className="playlist">
                 {songs.map((track, index) => (
                     <Song

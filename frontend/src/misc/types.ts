@@ -1,4 +1,5 @@
 export interface Track {
+    uri: string;
     id: string;
     name: string;
     artists: { name: string }[];
