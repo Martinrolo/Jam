@@ -1,6 +1,8 @@
 import type { Track } from './misc/types';
 import { Button } from "react-bootstrap";
 import { PlayFill } from "react-bootstrap-icons";
+import { API } from "./misc/constants";
+import { useAccessToken } from './contexts/AuthContext';
 
 interface SongProps {
     track: Track;
@@ -12,7 +14,32 @@ interface SongProps {
     onRemove: (trackId: string) => void;
 }
 
+
+
 function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
+    const accessToken = useAccessToken();
+    
+    const handlePlay = async (trackId: string) => {
+        //TODO: Custom hook for song removal
+        console.log("Play SONG " + trackId)
+
+        try {
+            const res = await fetch(`${API}/playSong`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    accessToken,
+                    trackId,
+                }),
+            });
+
+            if (!res.ok) throw new Error("Failed to remove song");
+
+        } catch (err) {
+            console.log("PLAY SONG ERROR");
+        }
+    }
+    
     return (
         <>
             <div
@@ -27,7 +54,7 @@ function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, on
                     <div className='song-img-text'>
                         {/* <button onClick={() => playTrack(track.id)} type="button" className="btn btn-song">Play</button> */}
                         
-                        <Button className='btn-play' variant="primary" onClick={() => onPlay(track.uri)} aria-label="Play">
+                        <Button className='btn-play' variant="primary" onClick={() => handlePlay(track.id)} aria-label="Play">
                             <PlayFill size={20} />
                         </Button>
                         <img className="song-image" src={track.album.images[2].url}/>
