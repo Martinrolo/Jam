@@ -2,13 +2,22 @@ import { useCallback, useEffect, useState } from "react";
 import type { Track } from "../misc/types";
 import { API } from "../misc/constants";
 
-export function useSetPlaylistSongs(accessToken : string)
+export function useSetPlaylistSongs(accessToken : string, playlist: string | null)
 {
     const [songs, setSongs] = useState<Track[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
+        if (!playlist) {
+            console.log("NO PLAYLIST TO LOAD")
+            setLoading(false);
+            return;
+        }
+
+        console.log("PLAYLIST TO REFRESH:")
+        console.log(playlist)
+
         try {
             setError(null);
             const playlistId = "1H0D43BMxoaxwcYxkRrbQ9"
@@ -31,7 +40,7 @@ export function useSetPlaylistSongs(accessToken : string)
         } finally {
             setLoading(false);
         }
-    }, [accessToken]);
+    }, [accessToken, playlist]);
 
     useEffect(() => {
         refresh();

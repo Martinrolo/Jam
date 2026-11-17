@@ -1,0 +1,96 @@
+import { useCallback, useEffect, useState } from "react";
+import { API } from "../misc/constants";
+
+const JAM_KEY = "jam";
+
+type StoredJam = { playlistId: string; bootId: string };
+
+const readStoredJam = () => {
+    try {
+        return JSON.parse(localStorage.getItem(JAM_KEY) ?? "null") as
+            StoredJam | null;
+    } catch {
+        return null;
+    }
+};
+
+async function deletePlaylist(accessToken: string, playlistId: string) 
+{
+    const res = await fetch(`${API}/deletePlaylist`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken, playlistId }),
+    });
+    if (!res.ok) throw new Error("Failed to delete playlist");
+};
+
+export function useJam(accessToken: string | null)
+{
+    const [playlistId, setPlaylistId] = useState<string | null>(null);
+
+    const createJam = useCallback(async() => {
+        try {
+            const uid = crypto.randomUUID();
+            const res = await fetch(`${API}/createPlaylist`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    accessToken,
+                    uid
+                }),
+            });
+
+            if (!res.ok) throw new Error("Failed to create playlist");
+            const data = await res.json()
+
+            //Set the jam in local storage, to keep it alive in case of refresh
+            localStorage.setItem(
+                JAM_KEY,
+                JSON.stringify({ playlistId: data.id, bootId: data.bootId })
+            );
+
+            setPlaylistId(data.id)
+        } catch (err) {
+            console.log("CREATE JAM ERROR", err);
+        }
+    }, [accessToken]);
+
+    const stopJam = useCallback(async () => {
+        if (!playlistId || !accessToken) return;
+
+        try {
+            await deletePlaylist(accessToken, playlistId);
+            localStorage.removeItem(JAM_KEY);
+            setPlaylistId(null);
+        } catch (err) {
+            console.log("DELETE JAM ERROR", err);
+        }
+    }, [accessToken, playlistId]);
+
+    //ON DASHBOARD LOAD / BOOT
+    useEffect(() => {
+        const jam = readStoredJam();
+
+        if (!jam || !accessToken) return;
+
+        (async () => {
+            try {
+                const res = await fetch(`${API}/bootId`);
+                const { bootId } = await res.json();
+
+                //if bootId is the same, we are in the same server, so it is just a refresh
+                if (bootId === jam.bootId) {
+                    setPlaylistId(jam.playlistId);
+                } else {
+                    await deletePlaylist(accessToken, jam.playlistId);
+                    localStorage.removeItem(JAM_KEY);
+                    setPlaylistId(null);
+                }
+            } catch (err) {
+                console.log("JAM RESTORE ERROR", err);
+            }
+        })();
+    }, [accessToken]);
+
+    return { playlistId, createJam, stopJam}
+}

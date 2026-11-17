@@ -15,7 +15,7 @@ export default function JamContainer({ playlist }: JamContainerProps)
     const accessToken = useAccessToken();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken);
+    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken, playlist);
     const [currentTrackId, setCurrentTrackId] = useState<string>("");
 
 
