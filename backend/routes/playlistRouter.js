@@ -1,13 +1,14 @@
+import { randomUUID } from "crypto";
 import { Router } from 'express'
 import SpotifyWebApi from 'spotify-web-api-node';
 
-const spotifyApi = new SpotifyWebApi({
-    clientId: process.env.CLIENT_ID,
-})
+const BOOT_ID = randomUUID(); 
 
 let playlistRouter = Router()
+    .get("/bootId", (req, res) => res.json({ bootId: BOOT_ID }))
     .post("/createPlaylist", async (req, res) => {
         const accessToken = req.body.accessToken;
+        const uid = req.body.uid
 
         const spotifyApi = new SpotifyWebApi({
             clientId: process.env.CLIENT_ID,
@@ -15,11 +16,11 @@ let playlistRouter = Router()
         spotifyApi.setAccessToken(accessToken);
 
         try {
-            const data = await spotifyApi.createPlaylist("JAM_TEST", {
+            const data = await spotifyApi.createPlaylist(uid, {
                 public: false,
                 collaborative: true,
             });
-            res.json(data.body);
+            res.json({...data.body, bootId: BOOT_ID});
         } catch (err) {
             console.error(err);
             res.sendStatus(err.statusCode ?? 400);

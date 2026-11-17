@@ -9,6 +9,17 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { Button } from "react-bootstrap";
 
+const JAM_KEY = "jam";
+
+const readStoredJam = () => {
+    try {
+        return JSON.parse(localStorage.getItem(JAM_KEY) ?? "null") as
+            { playlistId: string; bootId: string } | null;
+    } catch {
+        return null;
+    }
+};
+
 
 
 export default function Dashboard({ code }: { code: string }) {
@@ -19,6 +30,15 @@ export default function Dashboard({ code }: { code: string }) {
     const [accessToken, setAccessToken] = useState<string | null>(
         () => localStorage.getItem("accessToken")
     );
+
+    const deletePlaylist = async (id: string) => {
+        const res = await fetch(`${API}/deletePlaylist`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accessToken, playlistId: id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete playlist");
+    };
 
     //logout (remove token)
     const logout = () => {
@@ -31,17 +51,23 @@ export default function Dashboard({ code }: { code: string }) {
     const createJam = async() => {
         //TODO: Custom hook for song removal
         try {
+            const uid = crypto.randomUUID();
             const res = await fetch(`${API}/createPlaylist`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
-                    accessToken
+                    accessToken,
+                    uid
                 }),
             });
 
             if (!res.ok) throw new Error("Failed to remove song");
             const data = await res.json()
-            console.log(data.id)    
+
+            localStorage.setItem(
+                JAM_KEY,
+                JSON.stringify({ playlistId: data.id, bootId: data.bootId })
+            );
 
             setPlaylistId(data.id)
 
@@ -52,27 +78,44 @@ export default function Dashboard({ code }: { code: string }) {
 
     //stop the jam
     const stopJam = async() => {
-        //TODO: Call API
+        //TODO: move to custom hook
+        if (!playlistId) return;
         try {
-            const res = await fetch(`${API}/deletePlaylist`, {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    accessToken,
-                    playlistId
-                }),
-            });
-
-            if (!res.ok) throw new Error("Failed to remove song");
-            const data = await res.json()
-            console.log(data)    
-
-            setPlaylistId(null)
-
+            await deletePlaylist(playlistId);
+            localStorage.removeItem(JAM_KEY);
+            setPlaylistId(null);
         } catch (err) {
-            console.log("DELETE JAM ERROR");
+            console.log("DELETE JAM ERROR", err);
         }
     };
+
+    //ON DASHBOARD LOAD / BOOT
+    useEffect(() => {
+        const jam = readStoredJam();
+
+        if (!jam || !accessToken) return;
+
+        (async () => {
+            try {
+                const res = await fetch(`${API}/bootId`);
+                const { bootId } = await res.json();
+
+                console.log("SERVER BOOT ID:" + bootId)
+                console.log("JAM BOOT ID: " + jam.bootId)
+
+                //if bootId is the same, we are in the same server, so it is just a refresh
+                if (bootId === jam.bootId) {
+                    setPlaylistId(jam.playlistId);
+                } else {
+                    await deletePlaylist(jam.playlistId);
+                    localStorage.removeItem(JAM_KEY);
+                    setPlaylistId(null);
+                }
+            } catch (err) {
+                console.log("JAM RESTORE ERROR", err);
+            }
+        })();
+    }, [accessToken]);
 
     //save new token
     useEffect(() => {
