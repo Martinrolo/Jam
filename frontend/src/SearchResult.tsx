@@ -45,7 +45,7 @@ function SearchResult({ track, refresh }: SearchResultProps) {
 
 
                     <div className="song-actions">
-                        <button onClick={() => addSong(track.id)} type="button" className="btn btn-primary">+</button>
+                        <button onClick={() => addSong(track.id)} type="button" className="btn btn-song">+</button>
                     </div>
                 </div>
 

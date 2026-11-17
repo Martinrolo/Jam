@@ -1,29 +1,22 @@
-/* Song rows (playlist + search results) */
+/* Song rows */
 .song-card {
     padding: 0.5rem;
     border-radius: 6px;
-    transition: background 0.15s;
     background: var(--surface);
+    transition: background 0.15s;
 }
 .song-card:hover { background: var(--hoverSong); }
 .song-card.dragging { opacity: 0.4; }
-
 .playlist .song-card { cursor: grab; }
 
-.song-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-}
-
+.song-info,
 .song-img-text {
-    color: var(--text);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-width: 0;
 }
+.song-info { justify-content: space-between; }
+.song-img-text { color: var(--text); min-width: 0; }
 
 .song-image {
     width: 48px;
@@ -43,42 +36,30 @@
 .song-name { font-size: 1rem; font-weight: 600; }
 .song-artist { font-size: 0.85rem; color: var(--muted); }
 
-/* Add / remove buttons: small and round, visible on hover */
-.song-actions .btn {
+/* Round action buttons (play / add / remove): outlined, shown on row hover */
+:is(.btn-play, .btn-song, .song-actions .btn-remove) {
+    --c: var(--green);
     width: 32px;
     height: 32px;
     padding: 0;
     border-radius: 50%;
     line-height: 1;
     font-weight: 700;
+    background: transparent;
+    border: 2px solid var(--c);
+    color: var(--c);
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity 0.2s, background-color 0.5s, border-color 0.5s, color 0.5s;
 }
-.song-card:hover .song-actions .btn { opacity: 1; }
+.song-actions .btn-remove { --c: var(--logout); }
 
-.song-actions .btn-primary {
-    background: transparent;
-    border-color: 2px solid var(--green);
-    color: var(--green);
-    transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
-}
+.song-card:hover :is(.btn-play, .btn-song, .btn-remove),
+.btn-play:focus-visible { opacity: 1; }
 
-.song-actions .btn-primary:hover {
+:is(.btn-play, .btn-song, .song-actions .btn-remove):hover {
     border-color: white;
     color: white;
-    background: var(--green);
-}
-
-.song-actions .btn-remove {
-    background: transparent;
-    border: 2px solid var(--logout);
-    color: var(--logout);
-    transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
-}
-.song-actions .btn-remove:hover {
-    border-color: white;
-    color: white;
-    background: var(--logout);
+    background: var(--c);
 }
 
 /* Clear playlist button */
@@ -93,8 +74,4 @@
 .playlist-area > .btn-remove:hover {
     border-color: #e5484d;
     color: #e5484d;
-}
-
-.clear-playlist {
-    margin-bottom: 10px;
 }

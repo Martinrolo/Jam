@@ -1,4 +1,6 @@
 import type { Track } from './misc/types';
+import { Button } from "react-bootstrap";
+import { PlayFill } from "react-bootstrap-icons";
 
 interface SongProps {
     track: Track;
@@ -23,6 +25,11 @@ function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, on
             >
                 <div className="song-info">
                     <div className='song-img-text'>
+                        {/* <button onClick={() => playTrack(track.id)} type="button" className="btn btn-song">Play</button> */}
+                        
+                        <Button className='btn-play' variant="primary" onClick={() => onPlay(track.uri)} aria-label="Play">
+                            <PlayFill size={20} />
+                        </Button>
                         <img className="song-image" src={track.album.images[2].url}/>
                         <div className="song-text">
                             <h3 className="song-name">{track.name}</h3>
