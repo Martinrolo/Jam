@@ -4,6 +4,8 @@
     border-radius: 6px;
     background: var(--surface);
     transition: background 0.15s;
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+    animation: song-in 0.25s ease backwards;
 }
 .song-card:hover { background: var(--hoverSong); }
 .song-card.dragging { opacity: 0.4; }
@@ -35,6 +37,13 @@
 }
 .song-name { font-size: 1rem; font-weight: 600; }
 .song-artist { font-size: 0.85rem; color: var(--muted); }
+
+.song-card.playing {
+    background: var(--hoverSong);
+    box-shadow: inset 3px 0 0 var(--green);
+}
+.song-card.playing .song-name { color: var(--green); }
+.song-card.playing .btn-play { opacity: 1; }
 
 /* Round action buttons (play / add / remove): outlined, shown on row hover */
 :is(.btn-play, .btn-song, .song-actions .btn-remove) {
@@ -74,4 +83,12 @@
 .playlist-area > .btn-remove:hover {
     border-color: #e5484d;
     color: #e5484d;
+}
+
+/* animation when song appears */
+@keyframes song-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
 }

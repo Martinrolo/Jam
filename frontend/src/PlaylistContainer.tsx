@@ -1,6 +1,7 @@
 
-import { useSetPlaylistSongs } from "./hooks/useSetPlaylist";
 import { useAccessToken } from "./contexts/AuthContext";
+import { useSetPlaylistSongs } from "./hooks/useSetPlaylist";
+import { useState } from "react";
 import Search from "./Search";
 import Player from "./Player";
 import Playlist from "./Playlist";
@@ -12,6 +13,7 @@ export default function PlaylistContainer()
     
     //Playlist states (hook to get songs)
     const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken);
+    const [currentTrackId, setCurrentTrackId] = useState<string>("");
 
     return(
         <>
@@ -22,6 +24,7 @@ export default function PlaylistContainer()
                         setSongs={setSongs}
                         loading={loading}
                         error={error}
+                        currentTrackId={currentTrackId}
                         refresh={refresh}
                     />
                 </main>
@@ -31,7 +34,7 @@ export default function PlaylistContainer()
                 </aside>
 
                 <footer className="player-area">
-                    <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" />
+                    <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" onTrackChange={setCurrentTrackId}/>
                 </footer>
             </div>
         </>

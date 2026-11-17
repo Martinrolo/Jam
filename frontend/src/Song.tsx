@@ -8,15 +8,14 @@ interface SongProps {
     track: Track;
     index: number;
     isDragged: boolean;
+    isCurrent: boolean;
     onDragStart: (index: number) => void;
     onDragEnter: (index: number) => void;
     onDragEnd: () => void;
     onRemove: (trackId: string) => void;
 }
 
-
-
-function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
+function Song({ track, index, isDragged, isCurrent, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
     const accessToken = useAccessToken();
     
     const handlePlay = async (trackId: string) => {
@@ -43,7 +42,7 @@ function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, on
     return (
         <>
             <div
-                className={`song-card ${isDragged ? "dragging" : ""}`}
+                className={`song-card ${isDragged ? "dragging" : ""} ${isCurrent ? "playing" : ""}`}
                 draggable
                 onDragStart={() => onDragStart(index)}
                 onDragEnter={() => onDragEnter(index)}
@@ -51,12 +50,10 @@ function Song({ track, index, isDragged, onDragStart, onDragEnter, onDragEnd, on
                 onDragEnd={onDragEnd}
             >
                 <div className="song-info">
-                    <div className='song-img-text'>
-                        {/* <button onClick={() => playTrack(track.id)} type="button" className="btn btn-song">Play</button> */}
-                        
-                        <Button className='btn-play' variant="primary" onClick={() => handlePlay(track.id)} aria-label="Play">
+                    <div className='song-img-text'>                        
+                        {/* <Button className='btn-play' variant="primary" onClick={() => handlePlay(track.id)} aria-label="Play">
                             <PlayFill size={20} />
-                        </Button>
+                        </Button> */}
                         <img className="song-image" src={track.album.images[2].url}/>
                         <div className="song-text">
                             <h3 className="song-name">{track.name}</h3>

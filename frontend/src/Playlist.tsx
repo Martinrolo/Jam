@@ -14,6 +14,7 @@ interface PlaylistProps {
     setSongs: React.Dispatch<React.SetStateAction<Track[]>>,
     loading: boolean,
     error: string,
+    currentTrackId: string,
     refresh: () => void | Promise<void>
 }
 
@@ -21,6 +22,7 @@ export default function Playlist({songs,
     setSongs,
     loading,
     error,
+    currentTrackId,
     refresh
 }: PlaylistProps)
 {
@@ -103,6 +105,7 @@ export default function Playlist({songs,
                         track={track}
                         index={index}
                         isDragged={oldDragIndex === index}
+                        isCurrent={track.id === currentTrackId}
                         onDragStart={handleDragStart}
                         onDragEnter={handleDragEnter}
                         onDragEnd={handleDragEnd}

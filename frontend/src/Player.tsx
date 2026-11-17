@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import SpotifyPlayer from "react-spotify-web-playback"
 import { useAccessToken } from "./contexts/AuthContext";
 
-export default function Player({ trackUri }: { trackUri : string } )
+interface PlayerProps {
+    trackUri: string,
+    onTrackChange: (id: string) => void;
+}
+
+export default function Player({ trackUri , onTrackChange} : PlayerProps)
 {
     const accessToken = useAccessToken();
     const [play, setPlay] = useState(false);
@@ -10,18 +15,22 @@ export default function Player({ trackUri }: { trackUri : string } )
     useEffect(() => {
         if (trackUri) setPlay(true);
     }, [trackUri]);
+
     
-      if (!accessToken) return null
+    if (!accessToken) return null
+
     return (
         <SpotifyPlayer
+            
             token={accessToken}
             showSaveIcon
             initialVolume={50}
             callback={state => {
-                if (!state.isPlaying) setPlay(false)
+                if (!state.isPlaying) setPlay(false);
+                onTrackChange(state.track.id);
             }}
             play={play}
-            uris={trackUri ? [trackUri] : []}
+            uris={["spotify:playlist:7sqrvJMTjTuusLMbGLbMcj"]}
             styles={{
                 bgColor: "#181818",      
                 color: "#b3b3b3",         
