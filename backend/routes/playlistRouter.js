@@ -91,9 +91,9 @@ let playlistRouter = Router()
     })
     .put("/reorderPlaylist", async (req, res) => {
         const accessToken = req.body.accessToken
+        const playlistId = req.body.playlistId;
         const rangeStart = req.body.rangeStart
         const insertBefore = req.body.insertBefore
-        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
 
         try {
             const response = await fetch(
@@ -127,8 +127,8 @@ let playlistRouter = Router()
     })
     .post("/addSong", async (req, res) => {
         const accessToken = req.body.accessToken
+        const playlistId = req.body.playlistId;
         const trackId = req.body.trackId
-        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
 
         try {
             const response = await fetch(
@@ -160,8 +160,8 @@ let playlistRouter = Router()
     })
     .delete("/deleteSong", async (req, res) => {
         const accessToken = req.body.accessToken
+        const playlistId = req.body.playlistId;
         const trackId = req.body.trackId
-        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
 
         try {
             const response = await fetch(
@@ -193,8 +193,8 @@ let playlistRouter = Router()
     })
     .post("/clearPlaylist", async (req, res) => {
         const accessToken = req.body.accessToken
+        const playlistId = req.body.playlistId;
         const items = req.body.items
-        const playlistId = "7sqrvJMTjTuusLMbGLbMcj";
         console.log("CLEARING PLAYLIST");
 
         try {

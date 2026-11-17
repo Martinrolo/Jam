@@ -3,23 +3,20 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { Button } from "react-bootstrap";
 import type { Profile } from '../hooks/getProfile';
+import { useJamContext } from '../contexts/JamContext';
 
 interface JamNavBarProps {
-    playlistId: string | null;
     profile: Profile | null;
-    onCreateJam: () => void;
-    onStopJam: () => void;
     onLogout: () => void;
 }
 
 
 export default function JamNavBar({
-    playlistId,
     profile,
-    onCreateJam,
-    onStopJam,
     onLogout,
 }: JamNavBarProps) {
+    const { playlistId, createJam, stopJam } = useJamContext();
+
     return (
         <>
             <Navbar variant="dark" className="app-navbar">
@@ -27,11 +24,11 @@ export default function JamNavBar({
                     <Navbar.Brand>Jam<span>App</span></Navbar.Brand>
                     <Nav className="ms-auto flex-row gap-2">
                         {playlistId === null ? (
-                            <Button className="btn-green" onClick={onCreateJam}>
+                            <Button className="btn-green" onClick={createJam}>
                                 + Create Jam
                             </Button>
                         ) : (
-                            <Button variant="danger" onClick={onStopJam}>
+                            <Button variant="danger" onClick={stopJam}>
                                 Stop Jam
                             </Button>
                         )}

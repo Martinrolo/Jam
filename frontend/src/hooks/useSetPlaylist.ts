@@ -2,26 +2,24 @@ import { useCallback, useEffect, useState } from "react";
 import type { Track } from "../misc/types";
 import { API } from "../misc/constants";
 
-export function useSetPlaylistSongs(accessToken : string, playlist: string | null)
+export function useSetPlaylistSongs(accessToken : string, playlistId: string | null)
 {
     const [songs, setSongs] = useState<Track[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
-        if (!playlist) {
+        if (!playlistId) {
             console.log("NO PLAYLIST TO LOAD")
             setLoading(false);
             return;
         }
 
         console.log("PLAYLIST TO REFRESH:")
-        console.log(playlist)
+        console.log(playlistId)
 
         try {
             setError(null);
-            const playlistId = "1H0D43BMxoaxwcYxkRrbQ9"
-            // const playlistId = "7sqrvJMTjTuusLMbGLbMcj"
 
             const res = await fetch(`${API}/getPlaylistSongs`, {
                 method: "POST",
@@ -40,7 +38,7 @@ export function useSetPlaylistSongs(accessToken : string, playlist: string | nul
         } finally {
             setLoading(false);
         }
-    }, [accessToken, playlist]);
+    }, [accessToken, playlistId]);
 
     useEffect(() => {
         refresh();

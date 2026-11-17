@@ -7,6 +7,7 @@ import { reorderPlaylist } from "./hooks/useReorderPlaylist";
 import { clearPlaylist } from "./hooks/useClearPlaylist";
 import type { Track } from "./misc/types";
 import { Button } from "react-bootstrap";
+import { useJamContext } from "./contexts/JamContext";
 
 
 interface PlaylistProps {
@@ -18,7 +19,8 @@ interface PlaylistProps {
     refresh: () => void | Promise<void>
 }
 
-export default function Playlist({songs,
+export default function Playlist({
+    songs,
     setSongs,
     loading,
     error,
@@ -27,11 +29,15 @@ export default function Playlist({songs,
 }: PlaylistProps)
 {
     const accessToken = useAccessToken();
-    
+    const { playlistId } = useJamContext();
+
     //Hooks for song reordering
     const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
     const [startDragIndex, setStartDragIndex] = useState<number>(-1);
 
+
+
+    //TODO: Remove all handlers to put in a custm hook
     const handleDragStart = (index: number) => {
         setStartDragIndex(index);
         setOldDragIndex(index);
@@ -54,7 +60,7 @@ export default function Playlist({songs,
         else finalDragIndex = oldDragIndex
 
         //reorder the playlist
-        reorderPlaylist(accessToken, startDragIndex, finalDragIndex);
+        reorderPlaylist(accessToken, playlistId, startDragIndex, finalDragIndex);
         setOldDragIndex(-1)
     }
 
@@ -62,10 +68,12 @@ export default function Playlist({songs,
         //Removing songs and refresh list
         try {
             //clear playlist in the API
-            await clearPlaylist(accessToken, songs);
+            await clearPlaylist(accessToken, playlistId, songs);
             refresh();
-        } catch {
-            console.log("REMOVAL SONG ERROR");      
+        } catch(err) {
+            console.log("REMOVAL SONG ERROR");  
+            console.log(err);      
+
         }
     };
 
@@ -79,6 +87,7 @@ export default function Playlist({songs,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
                     accessToken,
+                    playlistId,
                     trackId,
                 }),
             });

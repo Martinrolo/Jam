@@ -1,6 +1,7 @@
 import type { Track } from './misc/types';
 import { API } from './misc/constants';
 import { useAccessToken } from './contexts/AuthContext';
+import { useJamContext } from './contexts/JamContext';
 
 interface SearchResultProps {
     track: Track,
@@ -8,9 +9,11 @@ interface SearchResultProps {
 }
 
 function SearchResult({ track, refresh }: SearchResultProps) {
-    const accessToken = useAccessToken();
 
-    //TODO: Move to custon hook
+    //TODO: Move all calling logic to custom hook
+    const accessToken = useAccessToken();
+    const { playlistId } = useJamContext();
+
     const addSong = async (trackId: string) => {
         console.log("ADD SONG " + trackId)
 
@@ -20,6 +23,7 @@ function SearchResult({ track, refresh }: SearchResultProps) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
                     accessToken,
+                    playlistId,
                     trackId,
                 }),
             });

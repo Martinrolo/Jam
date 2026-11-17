@@ -1,6 +1,10 @@
 import { API } from "../misc/constants";
 
-export async function reorderPlaylist(accessToken : string, rangeStart : number, insertBefore: number)
+export async function reorderPlaylist(
+    accessToken : string, 
+    playlistId: string | null, 
+    rangeStart : number, 
+    insertBefore: number)
 {
     try {
         const res = await fetch(`${API}/reorderPlaylist`, {
@@ -8,6 +12,7 @@ export async function reorderPlaylist(accessToken : string, rangeStart : number,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ 
                 accessToken,
+                playlistId,
                 rangeStart,
                 insertBefore 
             }),

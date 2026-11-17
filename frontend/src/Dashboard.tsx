@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 import useAuth from "./Auth"
 import { AuthProvider } from "./contexts/AuthContext";
+
+import JamNavBar from "./components/JamNavBar";
 import JamContainer from "./JamContainer";
-import { API } from './misc/constants';
+import { JamProvider } from "./contexts/JamContext";
 
 import { getProfile, type Profile } from './hooks/getProfile'
-import JamNavBar from "./components/JamNavBar";
-import { useJam } from "./hooks/useJam";
 import { useStoredToken } from "./hooks/useStoredToken";
 
 
@@ -14,7 +14,6 @@ export default function Dashboard({ code }: { code: string }) {
     //get the accessToken to make requests
     const { accessToken : newToken, error } = useAuth(code);
     const { accessToken, logout } = useStoredToken(newToken);
-    const { playlistId, createJam, stopJam } = useJam(accessToken);
     
     const [profile, setProfile] = useState<Profile | null>(null);
 
@@ -30,14 +29,10 @@ export default function Dashboard({ code }: { code: string }) {
 
     return (
         <AuthProvider accessToken={accessToken}>
-            <JamNavBar
-                playlistId={playlistId}
-                profile={profile}
-                onCreateJam={createJam}
-                onStopJam={stopJam}
-                onLogout={logout}
-            />
-            <JamContainer playlist={playlistId}/>
+            <JamProvider accessToken={accessToken}>
+                <JamNavBar profile={profile} onLogout={logout} />
+                <JamContainer />
+            </JamProvider>
         </AuthProvider>
     )
 };  

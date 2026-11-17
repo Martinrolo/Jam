@@ -5,24 +5,20 @@ import { useState } from "react";
 import Search from "./Search";
 import Player from "./Player";
 import Playlist from "./Playlist";
+import { useJamContext } from "./contexts/JamContext";
 
-interface JamContainerProps {
-    playlist: string | null
-}
-
-export default function JamContainer({ playlist }: JamContainerProps)
+export default function JamContainer()
 {
     const accessToken = useAccessToken();
+    const { playlistId } = useJamContext();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken, playlist);
+    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken, playlistId);
     const [currentTrackId, setCurrentTrackId] = useState<string>("");
 
-
-    if(playlist === null) 
+    if(playlistId === null) 
         return <></>
         
-
     return(
         <>
             <div className="dashboard-container">
