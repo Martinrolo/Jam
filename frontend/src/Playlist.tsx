@@ -95,7 +95,7 @@ export default function Playlist({songs,
 
     return(
         <>
-            <Button className="btn-danger" onClick={handleClear} variant="outline-danger">Clear playlist</Button>
+            <Button className="btn-danger clear-playlist" onClick={handleClear} variant="outline-danger">Clear playlist</Button>
             <div className="playlist">
                 {songs.map((track, index) => (
                     <Song

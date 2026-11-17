@@ -22,6 +22,19 @@ export default function Player({ trackUri }: { trackUri : string } )
             }}
             play={play}
             uris={trackUri ? [trackUri] : []}
+            styles={{
+                bgColor: "#181818",      
+                color: "#b3b3b3",         
+                activeColor: "#1db954",     
+                trackNameColor: "#ffffff",
+                trackArtistColor: "#b3b3b3",
+                sliderColor: "#1db954",    
+                sliderTrackColor: "#535353",
+                sliderHandleColor: "#ffffff",
+                loaderColor: "#1db954",
+                errorColor: "#ff4d4d",
+                height: 80,
+            }}
         />
     )
 }

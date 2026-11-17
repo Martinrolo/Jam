@@ -15,7 +15,7 @@
 }
 
 /* Search input */
-.search-container { padding: 0; }
+.search-container { padding-bottom: 0; }
 .search-container .form-control {
     background: var(--searchInput);
     border: none;

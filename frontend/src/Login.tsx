@@ -1,4 +1,7 @@
+import { Button } from "react-bootstrap";
 import { API } from "./misc/constants";
+
+import './styles/login.css'
 
 async function login() {
     const res = await fetch(`${API}/requestAuthorization`);
@@ -14,12 +17,7 @@ function Login() {
     return (
         <div className="App">
             <header className="App-header">
-                <button
-                    className="btn-spotify"
-                    onClick={() => login().catch(console.error)}
-                >
-                    Request Authorization
-                </button>
+                <Button className="btn-green" onClick={() => login().catch(console.error)}>Request Authorization</Button>
             </header>
         </div>
     );

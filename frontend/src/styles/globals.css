@@ -1,0 +1,40 @@
+:root {
+    --bg: #121212;
+    --surface: #181818;
+    --areas: #2c2c2c;
+    --searchInput: #424242;
+    --searchInputHover: #505050;
+    --hover: #2a2a2a;
+    --hoverSong: #353131;
+    --text: #fff;
+    --muted: #b3b3b3;
+    --green: #1db954;
+    --logout: #ce3913;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.btn.btn-green {
+    --bs-btn-bg: var(--green);
+    --bs-btn-border-color: var(--green);
+    --bs-btn-color: #000;
+    --bs-btn-hover-bg: #1ed760;
+    --bs-btn-hover-border-color: #1ed760;
+    --bs-btn-hover-color: #000;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.btn.btn-danger {
+    --bs-btn-bg: var(--logout);
+    --bs-btn-border-color: var(--logout);
+    --bs-btn-color: #000;
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-hover-color: #000;
+    border-radius: 999px;
+    font-weight: 600;
+}
