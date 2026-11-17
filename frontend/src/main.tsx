@@ -1,12 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
 import { createBrowserRouter, Route, RouterProvider } from 'react-router-dom'
 import App from './App.tsx'
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 const router = createBrowserRouter([
   { path: "/", element: <App/>},
-//   { path: "/dashboard", element: <Dashboard/>}
 ]);
 
 createRoot(document.getElementById('root')!).render(

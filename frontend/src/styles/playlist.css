@@ -1,0 +1,86 @@
+/* Song rows (playlist + search results) */
+.song-card {
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: background 0.15s;
+    background: var(--surface);
+}
+.song-card:hover { background: var(--hoverSong); }
+.song-card.dragging { opacity: 0.4; }
+
+.playlist .song-card { cursor: grab; }
+
+.song-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.song-img-text {
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.song-image {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.song-text { min-width: 0; }
+.song-name,
+.song-artist {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.song-name { font-size: 1rem; font-weight: 600; }
+.song-artist { font-size: 0.85rem; color: var(--muted); }
+
+/* Add / remove buttons: small and round, visible on hover */
+.song-actions .btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    line-height: 1;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.song-card:hover .song-actions .btn { opacity: 1; }
+
+.song-actions .btn-primary {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+}
+.song-actions .btn-remove {
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+}
+.song-actions .btn-remove:hover {
+    border-color: #e5484d;
+    color: #e5484d;
+}
+
+/* Clear playlist button */
+.playlist-area > .btn-remove {
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+.playlist-area > .btn-remove:hover {
+    border-color: #e5484d;
+    color: #e5484d;
+}

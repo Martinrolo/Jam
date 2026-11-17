@@ -16,17 +16,23 @@ export default function PlaylistContainer()
     return(
         <>
             <div className="dashboard-container">
-                <Search refresh={refresh} />
+                <main className="playlist-area">
+                    <Playlist
+                        songs={songs}
+                        setSongs={setSongs}
+                        loading={loading}
+                        error={error}
+                        refresh={refresh}
+                    />
+                </main>
 
-                <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" />
+                <aside className="search-area">
+                    <Search refresh={refresh} />
+                </aside>
 
-                <Playlist 
-                    songs={songs} 
-                    setSongs={setSongs} 
-                    loading={loading}
-                    error={error} 
-                    refresh={refresh}
-                />
+                <footer className="player-area">
+                    <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" />
+                </footer>
             </div>
         </>
     )

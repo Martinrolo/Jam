@@ -6,7 +6,7 @@ import { useAccessToken } from "./contexts/AuthContext";
 import { reorderPlaylist } from "./hooks/useReorderPlaylist";
 import { clearPlaylist } from "./hooks/useClearPlaylist";
 import type { Track } from "./misc/types";
-import './Song.css'
+import { Button } from "react-bootstrap";
 
 
 interface PlaylistProps {
@@ -95,7 +95,7 @@ export default function Playlist({songs,
 
     return(
         <>
-            <button onClick={handleClear} type="button" className="btn btn-remove">Clear playlist</button>
+            <Button className="btn-danger" onClick={handleClear} variant="outline-danger">Clear playlist</Button>
             <div className="playlist">
                 {songs.map((track, index) => (
                     <Song

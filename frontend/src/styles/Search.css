@@ -1,0 +1,33 @@
+.playlist-area,
+.search-area {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-y: auto;
+}
+.playlist-area { grid-area: playlist; }
+.search-area   { grid-area: search; }
+
+.player-area {
+    grid-area: player;
+    background: #000;
+    border-radius: 8px;
+}
+
+/* Search input */
+.search-container { padding: 0; }
+.search-container .form-control {
+    background: var(--searchInput);
+    border: none;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+}
+
+.search-container .form-control::placeholder { color: var(--muted); }
+.search-container .form-control:focus {
+    background: var(--searchInputHover);
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--green);
+}
+.search-results { margin-top: 1rem; }

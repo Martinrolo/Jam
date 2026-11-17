@@ -2,7 +2,6 @@ import { Container, Form } from "react-bootstrap";
 import SearchResult from "./SearchResult";
 import { useSearchSongs } from "./hooks/useSearchSongs";
 import { useAccessToken } from "./contexts/AuthContext";
-import './Search.css'
 
 interface SearchProps {
     refresh: () => void | Promise<void>;
