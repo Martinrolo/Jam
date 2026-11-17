@@ -6,14 +6,22 @@ import Search from "./Search";
 import Player from "./Player";
 import Playlist from "./Playlist";
 
+interface JamContainerProps {
+    playlist: string | null
+}
 
-export default function PlaylistContainer()
+export default function JamContainer({ playlist }: JamContainerProps)
 {
     const accessToken = useAccessToken();
     
     //Playlist states (hook to get songs)
     const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken);
     const [currentTrackId, setCurrentTrackId] = useState<string>("");
+
+
+    if(playlist === null) 
+        return <></>
+        
 
     return(
         <>

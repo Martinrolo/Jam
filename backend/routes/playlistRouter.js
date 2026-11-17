@@ -6,6 +6,42 @@ const spotifyApi = new SpotifyWebApi({
 })
 
 let playlistRouter = Router()
+    .post("/createPlaylist", async (req, res) => {
+        const accessToken = req.body.accessToken;
+
+        const spotifyApi = new SpotifyWebApi({
+            clientId: process.env.CLIENT_ID,
+        })
+        spotifyApi.setAccessToken(accessToken);
+
+        try {
+            const data = await spotifyApi.createPlaylist("JAM_TEST", {
+                public: false,
+                collaborative: true,
+            });
+            res.json(data.body);
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(err.statusCode ?? 400);
+        }
+    })
+    .delete("/deletePlaylist", async (req, res) => {
+        const accessToken = req.body.accessToken;
+        const playlistId = req.body.playlistId;
+
+        const spotifyApi = new SpotifyWebApi({
+            clientId: process.env.CLIENT_ID,
+        })
+        spotifyApi.setAccessToken(accessToken);
+
+        try {
+            const data = await spotifyApi.unfollowPlaylist(playlistId);
+            res.json(data);
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(err.statusCode ?? 400);
+        }
+    })
     .get("/getProfile", async (req, res) => {
         const response = await fetch('https://api.spotify.com/v1/me', {
             headers: {
@@ -170,8 +206,5 @@ let playlistRouter = Router()
             res.sendStatus(500);
         }
     })
-
-
-
 
 export { playlistRouter }

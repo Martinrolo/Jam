@@ -13,7 +13,7 @@ interface PlaylistProps {
     songs: Track[],
     setSongs: React.Dispatch<React.SetStateAction<Track[]>>,
     loading: boolean,
-    error: string,
+    error: string | null,
     currentTrackId: string,
     refresh: () => void | Promise<void>
 }
