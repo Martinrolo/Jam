@@ -8,18 +8,9 @@ import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { Button } from "react-bootstrap";
+import { getProfile, type Profile } from './hooks/getProfile'
 
 const JAM_KEY = "jam";
-
-const readStoredJam = () => {
-    try {
-        return JSON.parse(localStorage.getItem(JAM_KEY) ?? "null") as
-            { playlistId: string; bootId: string } | null;
-    } catch {
-        return null;
-    }
-};
-
 
 
 export default function Dashboard({ code }: { code: string }) {
@@ -30,6 +21,22 @@ export default function Dashboard({ code }: { code: string }) {
     const [accessToken, setAccessToken] = useState<string | null>(
         () => localStorage.getItem("accessToken")
     );
+
+    const [profile, setProfile] = useState<Profile | null>(null);
+
+    useEffect(() => {
+        if (!accessToken) return;
+        getProfile(accessToken).then(setProfile);
+    }, [accessToken]);
+
+    const readStoredJam = () => {
+        try {
+            return JSON.parse(localStorage.getItem(JAM_KEY) ?? "null") as
+                { playlistId: string; bootId: string } | null;
+        } catch {
+            return null;
+        }
+    };
 
     const deletePlaylist = async (id: string) => {
         const res = await fetch(`${API}/deletePlaylist`, {
@@ -145,10 +152,24 @@ export default function Dashboard({ code }: { code: string }) {
                             </Button>
                         )}
                         <Button className="btn-danger" onClick={logout} variant="outline-danger">Logout</Button>
+                        {profile && (
+                            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                {profile.images?.[0]?.url ? (
+                                    <img
+                                        src={profile.images[0].url}
+                                        width={36}
+                                        height={36}
+                                        style={{ borderRadius: "50%" }}
+                                    />
+                                ) : (
+                                    <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#444" }} />
+                                )}
+                            </div>
+                        )}
                     </Nav>
                 </Container>
             </Navbar>
             <JamContainer playlist={playlistId}/>
         </AuthProvider>
     )
-};
+}; 

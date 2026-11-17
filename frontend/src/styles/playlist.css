@@ -3,33 +3,41 @@
     padding: 0.5rem;
     border-radius: 6px;
     background: var(--surface);
-    transition: background 0.15s;
     transition: background-color 0.5s ease, box-shadow 0.5s ease;
     animation: song-in 0.25s ease backwards;
 }
 .song-card:hover { background: var(--hoverSong); }
 .song-card.dragging { opacity: 0.4; }
 .playlist .song-card { cursor: grab; }
+.song-card.playing {
+    background: var(--hoverSong);
+    box-shadow: inset 3px 0 0 var(--green);
+}
+.song-card.playing .song-name { color: var(--green); }
 
-.song-info,
-.song-img-text {
+.song-info, .song-img-text, .song-actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
 }
 .song-info { justify-content: space-between; }
 .song-img-text { color: var(--text); min-width: 0; }
+.song-actions { gap: 0; }
 
-.song-image {
-    width: 48px;
-    height: 48px;
-    border-radius: 4px;
-    flex-shrink: 0;
+.song-image, .profile-image { flex-shrink: 0; }
+.song-image { width: 48px; height: 48px; border-radius: 4px; }
+.profile-image { width: 36px; height: 36px; margin-left: 8px; border-radius: 50%; }
+.profile-image--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d1d5db;
+    color: #6b7280;
+    font-weight: 600;
 }
 
 .song-text { min-width: 0; }
-.song-name,
-.song-artist {
+.song-name, .song-artist {
     margin: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -37,13 +45,6 @@
 }
 .song-name { font-size: 1rem; font-weight: 600; }
 .song-artist { font-size: 0.85rem; color: var(--muted); }
-
-.song-card.playing {
-    background: var(--hoverSong);
-    box-shadow: inset 3px 0 0 var(--green);
-}
-.song-card.playing .song-name { color: var(--green); }
-.song-card.playing .btn-play { opacity: 1; }
 
 /* Round action buttons (play / add / remove): outlined, shown on row hover */
 :is(.btn-play, .btn-song, .song-actions .btn-remove) {
@@ -63,6 +64,7 @@
 .song-actions .btn-remove { --c: var(--logout); }
 
 .song-card:hover :is(.btn-play, .btn-song, .btn-remove),
+.song-card.playing .btn-play,
 .btn-play:focus-visible { opacity: 1; }
 
 :is(.btn-play, .btn-song, .song-actions .btn-remove):hover {
@@ -80,15 +82,7 @@
     font-size: 0.85rem;
     margin-bottom: 1rem;
 }
-.playlist-area > .btn-remove:hover {
-    border-color: #e5484d;
-    color: #e5484d;
-}
+.playlist-area > .btn-remove:hover { border-color: #e5484d; color: #e5484d; }
 
-/* animation when song appears */
-@keyframes song-in {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
+/* Song appear animation */
+@keyframes song-in { from { opacity: 0; transform: translateY(6px); } }

@@ -11,15 +11,21 @@ export function useSetPlaylistSongs(accessToken : string)
     const refresh = useCallback(async () => {
         try {
             setError(null);
+            const playlistId = "1H0D43BMxoaxwcYxkRrbQ9"
+            // const playlistId = "7sqrvJMTjTuusLMbGLbMcj"
+
             const res = await fetch(`${API}/getPlaylistSongs`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ accessToken }),
+                body: JSON.stringify({ accessToken, playlistId }),
             });
 
             if (!res.ok) throw new Error("Server error");
-            setSongs(await res.json());
 
+            const tracks: Track[] = await res.json();
+            setSongs(tracks);
+
+            console.log(tracks)
         } catch {
             setError("Something went wrong.");
         } finally {

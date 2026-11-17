@@ -4,6 +4,7 @@ export interface Track {
     name: string;
     artists: { name: string }[];
     album: { name: string, images: { url: string}[] };
+    profileImage?: string | null
 }
 
 export interface TokenResponse {

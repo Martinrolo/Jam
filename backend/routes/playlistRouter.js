@@ -3,6 +3,7 @@ import { Router } from 'express'
 import SpotifyWebApi from 'spotify-web-api-node';
 
 const BOOT_ID = randomUUID(); 
+const profileImages = new Map();
 
 let playlistRouter = Router()
     .get("/bootId", (req, res) => res.json({ bootId: BOOT_ID }))
@@ -43,21 +44,34 @@ let playlistRouter = Router()
             res.sendStatus(err.statusCode ?? 400);
         }
     })
-    .get("/getProfile", async (req, res) => {
-        const response = await fetch('https://api.spotify.com/v1/me', {
-            headers: {
-                Authorization: 'Bearer ' + serverAccessToken
-            }
-        });
-
-        const data = await response.json();
-        res.json(data);
-    })
-    .post("/getPlaylistSongs", async (req, res) => {
+    .post("/getProfile", async (req, res) => {
         const accessToken = req.body.accessToken
 
         const response = await fetch(
-            'https://api.spotify.com/v1/playlists/7sqrvJMTjTuusLMbGLbMcj/items?limit=50',
+            'https://api.spotify.com/v1/me',
+            { headers: { Authorization: 'Bearer ' + accessToken } }
+        );
+
+        if (!response.ok) {
+            return res.status(response.status).json({ error: "Spotify request failed" });
+        }
+
+        const data = await response.json();
+
+        //if image is present, keep it in the server memory
+        const imageUrl = data.images?.[0]?.url ?? null;
+        if (imageUrl) {
+            profileImages.set(data.id, imageUrl);
+        }
+
+        res.json(data);
+    })
+    .post("/getPlaylistSongs", async (req, res) => {
+        const accessToken = req.body.accessToken;
+        const playlistId = req.body.playlistId;
+
+        const response = await fetch(
+            `https://api.spotify.com/v1/playlists/${playlistId}/items?limit=50`,
             { headers: { Authorization: 'Bearer ' + accessToken } }
         );
 
@@ -68,7 +82,11 @@ let playlistRouter = Router()
         }
 
         // newer responses use .item, older ones use .track
-        const tracks = data.items.map(i => i.item ?? i.track);
+        const tracks = data.items.map(i => ({
+            ...(i.item ?? i.track),
+            profileImage: profileImages.get(i.added_by?.id) ?? null,
+        }));
+
         res.json(tracks);
     })
     .put("/reorderPlaylist", async (req, res) => {
