@@ -38,7 +38,8 @@ export default function JamContainer()
                 </aside>
 
                 <footer className="player-area">
-                    <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" onTrackChange={setCurrentTrackId}/>
+                    <Player trackUri="spotify:track:4uLU6hMCjMI75M1A2tKUQC" 
+                        trackChanged={setCurrentTrackId}/>
                 </footer>
             </div>
         </>
