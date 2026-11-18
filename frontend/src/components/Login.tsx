@@ -1,7 +1,7 @@
 import { Button } from "react-bootstrap";
-import { API } from "./misc/constants";
+import { API } from "../misc/constants";
 
-import './styles/login.css'
+import '../styles/login.css'
 
 async function login() {
     const res = await fetch(`${API}/requestAuthorization`);

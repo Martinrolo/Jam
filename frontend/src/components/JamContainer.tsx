@@ -1,11 +1,11 @@
 
-import { useAccessToken } from "./contexts/AuthContext";
-import { useSetPlaylistSongs } from "./hooks/useSetPlaylist";
+import { useAccessToken } from "../contexts/AuthContext";
+import { useSetPlaylistSongs } from "../hooks/useSetPlaylist";
 import { useState } from "react";
 import Search from "./Search";
 import Player from "./Player";
 import Playlist from "./Playlist";
-import { useJamContext } from "./contexts/JamContext";
+import { useJamContext } from "../contexts/JamContext";
 
 export default function JamContainer()
 {

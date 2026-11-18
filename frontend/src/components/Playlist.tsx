@@ -1,13 +1,13 @@
 import { useState } from "react"
 import Song from "./Song";
-import { API } from './misc/constants';
-import { moveItem } from "./misc/utils";
-import { useAccessToken } from "./contexts/AuthContext";
-import { reorderPlaylist } from "./hooks/useReorderPlaylist";
-import { clearPlaylist } from "./hooks/useClearPlaylist";
-import type { Track } from "./misc/types";
+import { API } from '../misc/constants';
+import { moveItem } from "../misc/utils";
+import { useAccessToken } from "../contexts/AuthContext";
+import { reorderPlaylist } from "../hooks/useReorderPlaylist";
+import { clearPlaylist } from "../hooks/useClearPlaylist";
+import type { Track } from "../misc/types";
 import { Button } from "react-bootstrap";
-import { useJamContext } from "./contexts/JamContext";
+import { useJamContext } from "../contexts/JamContext";
 
 
 interface PlaylistProps {

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
-import { logout }  from "./hooks/useAuth"
-import { AuthProvider, useAccessToken } from "./contexts/AuthContext";
+import { logout }  from "../hooks/useAuth"
+import { AuthProvider, useAccessToken } from "../contexts/AuthContext";
 
-import JamNavBar from "./components/JamNavBar";
+import JamNavBar from "../components/JamNavBar";
 import JamContainer from "./JamContainer";
-import { JamProvider } from "./contexts/JamContext";
+import { JamProvider } from "../contexts/JamContext";
 
-import { getProfile, type Profile } from './hooks/getProfile'
+import { getProfile, type Profile } from '../hooks/getProfile'
 
 
 export default function Dashboard({ code }: { code: string }) {

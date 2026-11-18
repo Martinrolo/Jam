@@ -1,7 +1,7 @@
-import type { Track } from './misc/types';
-import { API } from './misc/constants';
-import { useAccessToken } from './contexts/AuthContext';
-import { useJamContext } from './contexts/JamContext';
+import type { Track } from '../misc/types';
+import { API } from '../misc/constants';
+import { useAccessToken } from '../contexts/AuthContext';
+import { useJamContext } from '../contexts/JamContext';
 
 interface SearchResultProps {
     track: Track,

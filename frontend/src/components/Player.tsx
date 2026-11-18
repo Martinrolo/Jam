@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import SpotifyPlayer from "react-spotify-web-playback"
-import { useAccessToken } from "./contexts/AuthContext";
-import { useJamContext } from "./contexts/JamContext";
+import { useAccessToken } from "../contexts/AuthContext";
+import { useJamContext } from "../contexts/JamContext";
 
 interface PlayerProps {
     trackUri: string,
