@@ -1,15 +1,11 @@
 import Login from "./Login";
 import Dashboard from "./Dashboard";
 
-
 function App() {
-    //If we are logged in, there is a code in the URL, to use to get our access token
-    let code = new URLSearchParams(window.location.search).get("code")
-    if(code === null) code = "";
-    const accessToken = localStorage.getItem("accessToken");
+    const code = new URLSearchParams(window.location.search).get("code") ?? "";
+    const refreshToken = localStorage.getItem("refreshToken");
 
-    if(code === "" && accessToken === null)
-    {
+    if (!code && !refreshToken) {
         return <Login />;
     }
 

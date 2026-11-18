@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import SpotifyPlayer from "react-spotify-web-playback"
 import { useAccessToken } from "./contexts/AuthContext";
+import { useJamContext } from "./contexts/JamContext";
 
 interface PlayerProps {
     trackUri: string,
@@ -10,6 +11,7 @@ interface PlayerProps {
 export default function Player({ trackUri , onTrackChange} : PlayerProps)
 {
     const accessToken = useAccessToken();
+    const { playlistId } = useJamContext();
     const [play, setPlay] = useState(false);
 
     useEffect(() => {
@@ -21,7 +23,6 @@ export default function Player({ trackUri , onTrackChange} : PlayerProps)
 
     return (
         <SpotifyPlayer
-            
             token={accessToken}
             showSaveIcon
             initialVolume={50}
@@ -30,7 +31,7 @@ export default function Player({ trackUri , onTrackChange} : PlayerProps)
                 onTrackChange(state.track.id);
             }}
             play={play}
-            uris={["spotify:playlist:7sqrvJMTjTuusLMbGLbMcj"]}
+            uris={[`spotify:playlist:${playlistId}`]}
             styles={{
                 bgColor: "#181818",      
                 color: "#b3b3b3",         

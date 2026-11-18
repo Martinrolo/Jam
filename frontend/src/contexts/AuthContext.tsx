@@ -1,19 +1,15 @@
 import { createContext, useContext, type ReactNode } from "react";
+import useAuth from "../hooks/useAuth";
 
-interface AuthContextProps 
-{
-    accessToken: string,
-    children: ReactNode
-}
+const AuthContext = createContext<string>("");
 
-const AuthContext = createContext<string>("");;
+export function AuthProvider({ code, children }: { code?: string; children: ReactNode }) {
+    const { accessToken, error } = useAuth(code);
 
-export function AuthProvider({ accessToken, children }: AuthContextProps) {
-    return (
-        <AuthContext.Provider value={accessToken}>
-            {children}
-        </AuthContext.Provider>
-    );
+    if (error) return <p>Error: {error}</p>;
+    if (!accessToken) return <p>Logging in...</p>;
+
+    return <AuthContext.Provider value={accessToken}>{children}</AuthContext.Provider>;
 }
 
 export const useAccessToken = () => useContext(AuthContext);

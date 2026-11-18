@@ -52,7 +52,6 @@ export default function Playlist({
         setOldDragIndex(newDragIndex); 
     };
 
-
     const handleDragEnd = () => {
         //set the final drag index
         let finalDragIndex = 0;
