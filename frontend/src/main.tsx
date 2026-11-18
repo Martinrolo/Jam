@@ -8,6 +8,7 @@ import './styles/globals.css'
 import './styles/navbar.css'
 import './styles/playlist.css'
 import './styles/search.css'
+import './styles/popup.css'
 
 const router = createBrowserRouter([
   { path: "/", element: <App/>},
