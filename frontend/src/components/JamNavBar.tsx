@@ -11,11 +11,20 @@ interface JamNavBarProps {
 }
 
 
+
+//TODO: Add handlers that create popup, then if I confirm in that popup,
+//I call the "createJam" or whatever
+
+
+
+
+
+
 export default function JamNavBar({
     profile,
     onLogout,
 }: JamNavBarProps) {
-    const { playlistId, createJam, stopJam } = useJamContext();
+    const { playlistId, createJam, joinJam, stopJam } = useJamContext();
 
     return (
         <>
@@ -24,9 +33,15 @@ export default function JamNavBar({
                     <Navbar.Brand>Jam<span>App</span></Navbar.Brand>
                     <Nav className="ms-auto flex-row gap-2">
                         {playlistId === null ? (
-                            <Button className="btn-green" onClick={createJam}>
-                                + Create Jam
-                            </Button>
+                            <>
+                                <Button className="btn-green join" onClick={joinJam}>
+                                    Join Jam
+                                </Button>
+                                <Button className="btn-green" onClick={createJam}>
+                                    + Create Jam
+                                </Button>
+                            </>
+
                         ) : (
                             <Button variant="danger" onClick={stopJam}>
                                 Stop Jam

@@ -55,6 +55,29 @@ export function useJam(accessToken: string | null)
         }
     }, [accessToken]);
 
+
+
+
+
+
+    const joinJam = useCallback(async() => {
+        try {
+            console.log("JOINING JAM")
+            //TODO: Call socket?
+
+            //I need to:
+            // - Receive the playlistID, and set it HERE (setPlaylistId)
+            // - Receive the jam key and set it in localstorage
+
+        } catch (err) {
+            console.log("CREATE JAM ERROR", err);
+        }
+    }, [accessToken]);
+
+
+
+
+
     const stopJam = useCallback(async () => {
         if (!playlistId || !accessToken) return;
 
@@ -92,5 +115,5 @@ export function useJam(accessToken: string | null)
         })();
     }, [accessToken]);
 
-    return { playlistId, createJam, stopJam}
+    return { playlistId, createJam, joinJam, stopJam}
 }
