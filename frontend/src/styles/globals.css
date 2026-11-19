@@ -9,7 +9,8 @@
     --text: #fff;
     --muted: #b3b3b3;
     --green: #1db954;
-    --logout: #ce3913;
+    --join: #ff9900;
+    --logout: #f36440;
 }
 
 body {
@@ -21,11 +22,16 @@ body {
     --bs-btn-bg: var(--green);
     --bs-btn-border-color: var(--green);
     --bs-btn-color: #000;
-    --bs-btn-hover-bg: #1ed760;
-    --bs-btn-hover-border-color: #1ed760;
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
     --bs-btn-hover-color: #000;
     border-radius: 999px;
     font-weight: 600;
+}
+
+.btn.btn-green.join {
+    --bs-btn-bg: var(--join);
+    --bs-btn-border-color: var(--join);
 }
 
 .btn.btn-danger {

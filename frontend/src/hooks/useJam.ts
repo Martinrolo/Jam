@@ -28,15 +28,16 @@ export function useJam(accessToken: string | null)
 {
     const [playlistId, setPlaylistId] = useState<string | null>(null);
 
-    const createJam = useCallback(async() => {
+    const createJam = useCallback(async(playlistName: string) => {
         try {
-            const uid = crypto.randomUUID();
+            // const uid = crypto.randomUUID();
+
             const res = await fetch(`${API}/createPlaylist`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
                     accessToken,
-                    uid
+                    playlistName
                 }),
             });
 
@@ -54,6 +55,30 @@ export function useJam(accessToken: string | null)
             console.log("CREATE JAM ERROR", err);
         }
     }, [accessToken]);
+
+
+
+
+
+
+    const joinJam = useCallback(async(playlistId: string) => {
+        try {
+            console.log("JOINING JAM")
+            setPlaylistId(playlistId)
+            //TODO: Call socket?
+
+            //I need to:
+            // - Receive the playlistID, and set it HERE (setPlaylistId)
+            // - Receive the jam key and set it in localstorage
+
+        } catch (err) {
+            console.log("CREATE JAM ERROR", err);
+        }
+    }, [accessToken]);
+
+
+
+
 
     const stopJam = useCallback(async () => {
         if (!playlistId || !accessToken) return;
@@ -92,5 +117,5 @@ export function useJam(accessToken: string | null)
         })();
     }, [accessToken]);
 
-    return { playlistId, createJam, stopJam}
+    return { playlistId, createJam, joinJam, stopJam}
 }

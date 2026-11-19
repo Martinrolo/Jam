@@ -1,0 +1,71 @@
+.popup {
+    position: fixed;
+    inset: 0; 
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.popup .popup-container {
+    background: #282828;
+    color: #fff;
+    border-radius: 8px;
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+}
+
+.popup h2 {
+    margin: 0 0 12px;
+    font-size: 24;
+    font-weight: bolder;
+}
+
+.popup p {
+    margin: 0 0 12px;
+    color: #b3b3b3
+}
+
+.popup button {
+    background: #1ed760; 
+    color: #000; 
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 32px; 
+    margin-left: 10px;
+    font-size: 16; 
+    font-weight: 700; 
+    cursor: pointer;
+}
+
+.popup .cancel-btn {
+    background: var(--logout);
+}
+
+.popup .buttons {
+    display: flex;
+    justify-content: end;
+}
+
+.input-container { padding-bottom: 0; }
+.input-container .form-control {
+    background: var(--searchInput);
+    border: none;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+}
+
+.input-container {
+    padding-left: 0;
+    margin: 0 0 12px;
+}
+
+.input-container .form-control::placeholder { color: var(--muted); }
+.input-container .form-control:focus {
+    background: var(--searchInputHover);
+    color: var(--text);
+    box-shadow: 0 0 0 2px var(--green);
+}

@@ -34,7 +34,6 @@ export default function Player({ trackUri, trackChanged }: PlayerProps) {
                 setPlay(state.isPlaying);
                 break;
             case TYPE.STATUS:  
-
                 break;
 
             case TYPE.TRACK:

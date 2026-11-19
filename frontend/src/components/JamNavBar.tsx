@@ -4,31 +4,104 @@ import Navbar from 'react-bootstrap/Navbar';
 import { Button } from "react-bootstrap";
 import type { Profile } from '../hooks/getProfile';
 import { useJamContext } from '../contexts/JamContext';
+import SpotifyPopup from './Popup';
+import { useState } from 'react';
 
 interface JamNavBarProps {
     profile: Profile | null;
     onLogout: () => void;
 }
 
+type JamMode = "join" | "create" | null;
+
+
+
+//TODO: Add handlers that create popup, then if I confirm in that popup,
+//I call the "createJam" or whatever
+
+
+
+
+
 
 export default function JamNavBar({
     profile,
     onLogout,
 }: JamNavBarProps) {
-    const { playlistId, createJam, stopJam } = useJamContext();
+    const { playlistId, createJam, joinJam, stopJam } = useJamContext();
+    const [mode, setMode] = useState<JamMode>(null)
+
+    const handleJoinJam = (playlistId: string) => {
+        joinJam(playlistId)
+
+    }
+
+    const handleCreateJam = (playlistName: string) => {
+        createJam(playlistName)
+
+        //TODO: Add popup dynamically? And call joinJam if clickes on got it
+        
+    }
+
+    const handleStopJam = () => {
+        //Stop jam locally
+        stopJam();
+
+        //TODO: Send over socket the end of the jam
+    }
+
+    const handlePopupAction = (nameOrId: string) => {
+        if (mode === "join") handleJoinJam(nameOrId);
+        if (mode === "create") handleCreateJam(nameOrId);
+        setMode(null);
+    };
+
+    const popupConfig = {
+        join: {
+            title: "Join an existing jam",
+            actionBtnLabel: "Join",
+            body: "Enter the jam code to join.",
+            placeHolder: "Type Jam ID..."
+        },
+        create: {
+            title: "Create a new jam",
+            actionBtnLabel: "Create",
+            body: "Start a jam and invite others to add songs.",
+            placeHolder: "Type playlist name..."
+        },
+    };
+
+    //Set the config of the popup if a mode was set
+    const config = mode ? popupConfig[mode] : null;
 
     return (
         <>
+            <SpotifyPopup 
+                open={mode !== null} 
+                onCancel={() => setMode(null)} 
+                onAction={(nameOrId) => handlePopupAction(nameOrId)}
+                title={config?.title}
+                actionBtnLabel={config?.actionBtnLabel}
+                body={config?.body}
+                placeHolder={config?.placeHolder}>
+            </SpotifyPopup>
+
             <Navbar variant="dark" className="app-navbar">
                 <Container fluid>
                     <Navbar.Brand>Jam<span>App</span></Navbar.Brand>
                     <Nav className="ms-auto flex-row gap-2">
                         {playlistId === null ? (
-                            <Button className="btn-green" onClick={createJam}>
-                                + Create Jam
-                            </Button>
+                            <>
+                                <Button className="btn-green join" onClick={() => setMode("join")}>
+                                    Join Jam
+                                </Button>
+                                <Button className="btn-green" onClick={() => setMode("create")}>
+                                    + Create Jam
+                                </Button>
+                            </>
+
                         ) : (
-                            <Button variant="danger" onClick={stopJam}>
+                            <Button variant="danger" onClick={handleStopJam}>
                                 Stop Jam
                             </Button>
                         )}
