@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { API } from "../misc/constants";
+import { socket } from "../socket";
 
 const JAM_KEY = "jam";
 
@@ -50,16 +51,15 @@ export function useJam(accessToken: string | null)
                 JSON.stringify({ playlistId: data.id, bootId: data.bootId })
             );
 
+            //Set the playlist ID and create the socket
             setPlaylistId(data.id)
+            socket.connect();
+            socket.emit("playlistJoin", data.id);
+
         } catch (err) {
             console.log("CREATE JAM ERROR", err);
         }
     }, [accessToken]);
-
-
-
-
-
 
     const joinJam = useCallback(async(playlistId: string) => {
         try {

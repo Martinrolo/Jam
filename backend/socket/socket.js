@@ -1,0 +1,30 @@
+import { Server } from 'socket.io'
+import { registerPlaylistHandlers } from './handlers/playlistHandler.js'
+
+let io
+
+export function initSocket(port = 4000) {
+    io = new Server({ cors: { origin: 'http://localhost:5173' } })
+
+    io.on('connection', (socket) => {
+        registerPlaylistHandlers(io, socket)
+
+        socket.on('disconnect', () => {
+            console.log('user disconnected')
+        })
+    })
+
+    io.listen(port)
+    return io
+}
+
+/**
+     * Use IO in handlers to emit/receive events
+     *
+     * @example
+     * getIO().to(playlistId).emit('someEvent', data)
+*/
+export function getIO() {
+    if (!io) throw new Error('Socket.IO not initialized. Call initSocket() first.')
+return io
+}
