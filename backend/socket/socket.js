@@ -26,5 +26,5 @@ export function initSocket(port = 4000) {
 */
 export function getIO() {
     if (!io) throw new Error('Socket.IO not initialized. Call initSocket() first.')
-return io
+    return io
 }

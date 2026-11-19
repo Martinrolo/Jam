@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { API } from "../misc/constants";
-import { socket } from "../socket";
+import { getSocket, initSocket } from "../socket/socket.ts";
 import { User } from "../misc/types";
 
 const JAM_KEY = "jam";
-
 type StoredJam = { playlistId: string; bootId: string };
+const socket = getSocket();
 
 const readStoredJam = () => {
     try {
@@ -66,12 +66,16 @@ export function useJam(accessToken: string | null)
         try {
             console.log("JOINING JAM")
             setUserType(User.Guest)
-            socket.emit("playlistJoin", playlistId);
             setPlaylistId(playlistId)
+
+            //Socket
+            socket.connect();
+            socket.emit("playlistJoin", playlistId);
 
 
             //I need to:
             // - Receive the jam key and set it in localstorage
+            //Need to add user as collaborator
 
         } catch (err) {
             console.log("CREATE JAM ERROR", err);

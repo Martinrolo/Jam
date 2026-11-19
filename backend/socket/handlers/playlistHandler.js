@@ -7,7 +7,7 @@ export function registerPlaylistHandlers(io, socket) {
         socket.join(playlistId)
     }
 
-    const onTrackChanged = () => {
+    const onTrackChanged = (trackId) => {
         console.log("TRACK CHANGED SERVER")
         //TODO: Emit event to tell ALL PLAYERS to change track
         //keep ID of who triggered that event (to avoid duplicated events)

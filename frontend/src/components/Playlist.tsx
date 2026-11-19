@@ -8,7 +8,7 @@ import { clearPlaylist } from "../hooks/useClearPlaylist";
 import type { Track } from "../misc/types";
 import { Button } from "react-bootstrap";
 import { useJamContext } from "../contexts/JamContext";
-
+import { Link45deg, Check2 } from "react-bootstrap-icons";
 
 interface PlaylistProps {
     songs: Track[],
@@ -30,12 +30,11 @@ export default function Playlist({
 {
     const accessToken = useAccessToken();
     const { playlistId } = useJamContext();
+    const [copied, setCopied] = useState(false);
 
     //Hooks for song reordering
     const [oldDragIndex, setOldDragIndex] = useState<number>(-1);
     const [startDragIndex, setStartDragIndex] = useState<number>(-1);
-
-
 
     //TODO: Remove all handlers to put in a custm hook
     const handleDragStart = (index: number) => {
@@ -99,13 +98,41 @@ export default function Playlist({
         }
     }
 
+    const handleCopyLink = async () => {
+        if (!navigator.clipboard) {
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(playlistId ? playlistId : "");
+            setCopied(true)
+        } catch {
+            return;
+        }
+    };
+
     //error/state handling
     if (loading) return <p>Loading…</p>;
     if (error) return <p role="alert">{error}</p>;
 
     return(
         <>
-            <Button className="btn-danger clear-playlist" onClick={handleClear} variant="outline-danger">Clear playlist</Button>
+            <div className="playlist-navbar">   
+                <Button className="btn-danger clear-playlist" onClick={handleClear} variant="outline-danger">Clear playlist</Button>
+                <p>
+                    <span>Playlist ID:</span> {playlistId}
+                    <Button
+                        variant="link"
+                        className="p-0 align-baseline copy-button"
+                        onClick={handleCopyLink}
+                        aria-label="Copy playlist link"
+                    >
+                        {copied ? <Check2 size={22} color="green" /> 
+                        : <Link45deg size={22} />}
+                    </Button>
+                </p>
+            </div>
+
             <div className="playlist">
                 {songs.map((track, index) => (
                     <Song

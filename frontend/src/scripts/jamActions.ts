@@ -1,30 +1,46 @@
 import { useMemo } from "react";
 import { useJamContext } from "../contexts/JamContext";
-import { socket } from "../socket";
+import { getSocket } from "../socket/socket.ts";
+import { User } from "../misc/types.ts";
 
 export function useJamActions() {
-    const { playlistId } = useJamContext();
-    
-    
-    
-    
-    //TODO: Socket logic
-    // const socket = useSocket(); 
-
-    //TODO: Only call those IF USER IS THE HOST
+    const { playlistId, userType } = useJamContext();
+    const socket = getSocket();
 
     return useMemo(() => ({
         onTrackChange: async (trackId: string) => { 
-            console.log("TRACK CHANGED CLIENT")
-            socket.emit("trackChanged", trackId)
+            if(userType === User.Host)
+            {
+                console.log("TRACK CHANGED")
+                socket.emit("trackChanged", trackId)
+            }
+
+            else
+            {
+                console.log("GUEST TRACK CHANGED")
+            }
         },
         onProgressChanged: async (timestampMs: number) => { 
-            console.log("PROGRES CHANGED")  
-            socket.emit("progressChanged", timestampMs)
+            if(userType === User.Host)
+            {
+                console.log("PROGRES CHANGED")  
+                socket.emit("progressChanged", timestampMs)
+            }
+            else
+            {
+                console.log("GUEST PROGRES CHANGED")
+            }
         },
         onTogglePlay: async (isPlaying: boolean) => { 
-            console.log("PLAY BUTTON PRESSED" )
-            socket.emit("togglePlay", isPlaying)
+            if(userType === User.Host)
+            {
+                console.log("PLAY BUTTON PRESSED" )
+                socket.emit("togglePlay", isPlaying)
+            }
+            else
+            {
+                console.log("GUEST PLAY BUTTON PRESS")
+            }
         },
     }), [playlistId]);
     // }), [playlistId, socket]);
