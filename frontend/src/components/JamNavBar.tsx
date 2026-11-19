@@ -31,8 +31,9 @@ export default function JamNavBar({
     const { playlistId, createJam, joinJam, stopJam } = useJamContext();
     const [mode, setMode] = useState<JamMode>(null)
 
-    const handleJoinJam = (jamId: string) => {
-        //TODO: Add popup dynamically? And call joinJam if clickes on got it
+    const handleJoinJam = (playlistId: string) => {
+        joinJam(playlistId)
+
     }
 
     const handleCreateJam = (playlistName: string) => {

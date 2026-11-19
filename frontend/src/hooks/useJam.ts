@@ -61,9 +61,10 @@ export function useJam(accessToken: string | null)
 
 
 
-    const joinJam = useCallback(async() => {
+    const joinJam = useCallback(async(playlistId: string) => {
         try {
             console.log("JOINING JAM")
+            setPlaylistId(playlistId)
             //TODO: Call socket?
 
             //I need to:
