@@ -1,7 +1,7 @@
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
-import { Button, Placeholder } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import type { Profile } from '../hooks/getProfile';
 import { useJamContext } from '../contexts/JamContext';
 import SpotifyPopup from './Popup';
@@ -29,19 +29,17 @@ export default function JamNavBar({
     onLogout,
 }: JamNavBarProps) {
     const { playlistId, createJam, joinJam, stopJam } = useJamContext();
-    const [open, setOpen] = useState<boolean>(false);
     const [mode, setMode] = useState<JamMode>(null)
 
-
-    const handleJoinJam = () => {
-        setOpen(true);
+    const handleJoinJam = (jamId: string) => {
         //TODO: Add popup dynamically? And call joinJam if clickes on got it
     }
 
-    const handleCreateJam = () => {
-        //TODO: set creating jam false if close popup
-        setOpen(true);
+    const handleCreateJam = (playlistName: string) => {
+        createJam(playlistName)
+
         //TODO: Add popup dynamically? And call joinJam if clickes on got it
+        
     }
 
     const handleStopJam = () => {
@@ -51,9 +49,9 @@ export default function JamNavBar({
         //TODO: Send over socket the end of the jam
     }
 
-    const handlePopupAction = () => {
-        if (mode === "join") handleJoinJam();
-        if (mode === "create") handleCreateJam();
+    const handlePopupAction = (nameOrId: string) => {
+        if (mode === "join") handleJoinJam(nameOrId);
+        if (mode === "create") handleCreateJam(nameOrId);
         setMode(null);
     };
 
@@ -77,11 +75,10 @@ export default function JamNavBar({
 
     return (
         <>
-
             <SpotifyPopup 
                 open={mode !== null} 
                 onCancel={() => setMode(null)} 
-                onAction={handlePopupAction}
+                onAction={(nameOrId) => handlePopupAction(nameOrId)}
                 title={config?.title}
                 actionBtnLabel={config?.actionBtnLabel}
                 body={config?.body}

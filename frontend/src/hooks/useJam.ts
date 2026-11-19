@@ -28,15 +28,16 @@ export function useJam(accessToken: string | null)
 {
     const [playlistId, setPlaylistId] = useState<string | null>(null);
 
-    const createJam = useCallback(async() => {
+    const createJam = useCallback(async(playlistName: string) => {
         try {
-            const uid = crypto.randomUUID();
+            // const uid = crypto.randomUUID();
+
             const res = await fetch(`${API}/createPlaylist`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
                     accessToken,
-                    uid
+                    playlistName
                 }),
             });
 

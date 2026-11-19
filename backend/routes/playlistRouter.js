@@ -9,7 +9,8 @@ let playlistRouter = Router()
     .get("/bootId", (req, res) => res.json({ bootId: BOOT_ID }))
     .post("/createPlaylist", async (req, res) => {
         const accessToken = req.body.accessToken;
-        const uid = req.body.uid
+        const playlistName = req.body.playlistName;
+        // const uid = req.body.uid
 
         const spotifyApi = new SpotifyWebApi({
             clientId: process.env.CLIENT_ID,
@@ -17,7 +18,7 @@ let playlistRouter = Router()
         spotifyApi.setAccessToken(accessToken);
 
         try {
-            const data = await spotifyApi.createPlaylist(uid, {
+            const data = await spotifyApi.createPlaylist(playlistName, {
                 public: false,
                 collaborative: true,
             });
