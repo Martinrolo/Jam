@@ -52,6 +52,8 @@ export function useJam(accessToken: string | null)
             );
 
             //Set the playlist ID and create the socket
+            //TODO: Set user type in localstorage
+
             setUserType(User.Host)
             setPlaylistId(data.id)
             socket.connect();

@@ -1,11 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
 
 import { useAccessToken } from "../contexts/AuthContext";
 import { useJamContext } from "../contexts/JamContext";
 import { useJamActions } from "../scripts/jamActions";
-import { User } from "../misc/types";
+import { getSocket } from "../socket/socket";
 
 interface PlayerProps {
     trackChanged: (id: string) => void;
@@ -15,6 +15,7 @@ export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
     const { playlistId, userType } = useJamContext();
     const [play, setPlay] = useState(false);
+    const [uri, setUri] = useState<string[]>([]);
     const lastTrackId = useRef<string | null>(null);
 
     const { onTrackChange, onProgressChanged: onProgress, onTogglePlay } = useJamActions();
@@ -26,7 +27,7 @@ export default function Player({ trackChanged }: PlayerProps) {
 
         switch (state.type) {
             case TYPE.PLAYER:
-                onTogglePlay(state.isPlaying)
+                onTogglePlay(state.track.id, state.isPlaying)
                 setPlay(state.isPlaying);
                 break;
             case TYPE.STATUS:  
@@ -51,10 +52,33 @@ export default function Player({ trackChanged }: PlayerProps) {
     }; 
 
     //Set playlist in player ONLY for the host
-    const uris = userType === User.Host ? [`spotify:playlist:${playlistId}`] : "";
+    // const uris = userType === User.Host 
+    //     ? [`spotify:playlist:${playlistId}`] 
+    //     : uri;
+
+    const uris = [`spotify:playlist:${playlistId}`] 
+
     console.log(uris)
     console.log("USERTYPE:")
     console.log(userType)
+
+    useEffect(() => {
+        const socket = getSocket();
+
+        const onRemoteToggle = (track: string, isPlaying: boolean) => {
+            console.log("EVENT RECEIVED: CLIENT TOGGLE PLAY")
+            console.log(track)
+            console.log(isPlaying)
+
+            setUri([track]);
+            setPlay(isPlaying);
+        };
+
+        socket.on("togglePlay", onRemoteToggle);
+        return () => {
+            socket.off("togglePlay", onRemoteToggle);
+        };
+    }, []);
 
     return (
         <SpotifyPlayer

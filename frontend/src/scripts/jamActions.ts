@@ -31,15 +31,16 @@ export function useJamActions() {
                 console.log("GUEST PROGRES CHANGED")
             }
         },
-        onTogglePlay: async (isPlaying: boolean) => { 
+        onTogglePlay: async (track: string, isPlaying: boolean) => { 
             if(userType === User.Host)
             {
+                //Emit event to server, to advise host pressed play
                 console.log("PLAY BUTTON PRESSED" )
-                socket.emit("togglePlay", isPlaying)
+                socket.emit("togglePlay", playlistId, track, isPlaying)
             }
             else
             {
-                console.log("GUEST PLAY BUTTON PRESS")
+                // console.log("GUEST PLAY BUTTON PRESS")
             }
         },
     }), [playlistId]);
