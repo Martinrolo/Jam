@@ -14,16 +14,6 @@ interface JamNavBarProps {
 
 type JamMode = "join" | "create" | null;
 
-
-
-//TODO: Add handlers that create popup, then if I confirm in that popup,
-//I call the "createJam" or whatever
-
-
-
-
-
-
 export default function JamNavBar({
     profile,
     onLogout,
@@ -37,17 +27,11 @@ export default function JamNavBar({
     }
 
     const handleCreateJam = (playlistName: string) => {
-        createJam(playlistName)
-
-        //TODO: Add popup dynamically? And call joinJam if clickes on got it
-        
+        createJam(playlistName)  
     }
 
     const handleStopJam = () => {
-        //Stop jam locally
         stopJam();
-
-        //TODO: Send over socket the end of the jam
     }
 
     const handlePopupAction = (nameOrId: string) => {

@@ -12,3 +12,9 @@ export interface TokenResponse {
   refreshToken: string;
   expiresIn: number;
 }
+
+export const User = {
+  Host: "host",
+  Guest: "guest",
+} as const;
+export type User = (typeof User)[keyof typeof User];

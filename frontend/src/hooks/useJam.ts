@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { API } from "../misc/constants";
 import { socket } from "../socket";
+import { User } from "../misc/types";
 
 const JAM_KEY = "jam";
 
@@ -28,11 +29,10 @@ async function deletePlaylist(accessToken: string, playlistId: string)
 export function useJam(accessToken: string | null)
 {
     const [playlistId, setPlaylistId] = useState<string | null>(null);
+    const [userType, setUserType] = useState<User | null>(null);
 
     const createJam = useCallback(async(playlistName: string) => {
         try {
-            // const uid = crypto.randomUUID();
-
             const res = await fetch(`${API}/createPlaylist`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -52,6 +52,7 @@ export function useJam(accessToken: string | null)
             );
 
             //Set the playlist ID and create the socket
+            setUserType(User.Host)
             setPlaylistId(data.id)
             socket.connect();
             socket.emit("playlistJoin", data.id);
@@ -64,11 +65,12 @@ export function useJam(accessToken: string | null)
     const joinJam = useCallback(async(playlistId: string) => {
         try {
             console.log("JOINING JAM")
+            setUserType(User.Guest)
+            socket.emit("playlistJoin", playlistId);
             setPlaylistId(playlistId)
-            //TODO: Call socket?
+
 
             //I need to:
-            // - Receive the playlistID, and set it HERE (setPlaylistId)
             // - Receive the jam key and set it in localstorage
 
         } catch (err) {
@@ -76,23 +78,20 @@ export function useJam(accessToken: string | null)
         }
     }, [accessToken]);
 
-
-
-
-
     const stopJam = useCallback(async () => {
         if (!playlistId || !accessToken) return;
 
         try {
             await deletePlaylist(accessToken, playlistId);
             localStorage.removeItem(JAM_KEY);
+            socket.emit("jamEnd", playlistId);
             setPlaylistId(null);
         } catch (err) {
             console.log("DELETE JAM ERROR", err);
         }
     }, [accessToken, playlistId]);
 
-    //ON DASHBOARD LOAD / BOOT
+    //ON DASHBOARD LOAD / BOOT (only when testing/server reload)
     useEffect(() => {
         const jam = readStoredJam();
 
@@ -117,5 +116,5 @@ export function useJam(accessToken: string | null)
         })();
     }, [accessToken]);
 
-    return { playlistId, createJam, joinJam, stopJam}
+    return { playlistId, userType, createJam, joinJam, stopJam}
 }

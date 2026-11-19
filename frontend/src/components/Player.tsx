@@ -1,27 +1,23 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
 
 import { useAccessToken } from "../contexts/AuthContext";
 import { useJamContext } from "../contexts/JamContext";
 import { useJamActions } from "../scripts/jamActions";
+import { User } from "../misc/types";
 
 interface PlayerProps {
-    trackUri: string;
     trackChanged: (id: string) => void;
 }
 
-export default function Player({ trackUri, trackChanged }: PlayerProps) {
+export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
-    const { playlistId } = useJamContext();
+    const { playlistId, userType } = useJamContext();
     const [play, setPlay] = useState(false);
     const lastTrackId = useRef<string | null>(null);
 
-    const { onTrackChange, onProgress, onTogglePlay } = useJamActions();
-
-    useEffect(() => {
-        if (trackUri) setPlay(true);
-    }, [trackUri]);
+    const { onTrackChange, onProgressChanged: onProgress, onTogglePlay } = useJamActions();
 
     if (!accessToken) return null;
 
@@ -54,6 +50,12 @@ export default function Player({ trackUri, trackChanged }: PlayerProps) {
         }
     }; 
 
+    //Set playlist in player ONLY for the host
+    const uris = userType === User.Host ? [`spotify:playlist:${playlistId}`] : "";
+    console.log(uris)
+    console.log("USERTYPE:")
+    console.log(userType)
+
     return (
         <SpotifyPlayer
             token={accessToken}
@@ -61,7 +63,7 @@ export default function Player({ trackUri, trackChanged }: PlayerProps) {
             initialVolume={50}
             callback={handleCallback}
             play={play}
-            uris={[`spotify:playlist:${playlistId}`]}
+            uris={uris}
             styles={{
                 bgColor: "#181818",
                 color: "#b3b3b3",
