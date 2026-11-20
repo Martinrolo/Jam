@@ -4,10 +4,10 @@ import { useSearchSongs } from "../hooks/useSearchSongs";
 import { useAccessToken } from "../contexts/AuthContext";
 
 interface SearchProps {
-    refresh: () => void | Promise<void>;
+    refreshAndNotify: () => void | Promise<void>;
 }
 
-export default function Search({ refresh }: SearchProps)
+export default function Search({ refreshAndNotify }: SearchProps)
 {
     const accessToken = useAccessToken();
     const { searchText, setSearchText, searchResults } = useSearchSongs(accessToken);
@@ -22,7 +22,7 @@ export default function Search({ refresh }: SearchProps)
                 />
                     <div className="search-results">
                         {searchResults.map((track) => (
-                            <SearchResult key={track.id} track={track} refresh={refresh}/>
+                            <SearchResult key={track.id} track={track} refreshAndNotify={refreshAndNotify}/>
                         ))}
                     </div>
             </Container>

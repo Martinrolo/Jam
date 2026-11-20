@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Track } from "../misc/types";
 import { API } from "../misc/constants";
+import { getSocket } from "../socket/socket";
 
 export function useSetPlaylistSongs(accessToken : string, playlistId: string | null)
 {
@@ -31,8 +32,6 @@ export function useSetPlaylistSongs(accessToken : string, playlistId: string | n
 
             const tracks: Track[] = await res.json();
             setSongs(tracks);
-
-            console.log(tracks)
         } catch {
             setError("Something went wrong.");
         } finally {
@@ -40,9 +39,16 @@ export function useSetPlaylistSongs(accessToken : string, playlistId: string | n
         }
     }, [accessToken, playlistId]);
 
+    const refreshAndNotify = useCallback(async () => {
+        await refresh();
+        if(playlistId) {
+            getSocket().emit("playlistUpdated", playlistId)
+        }
+    }, [refresh, playlistId])
+
     useEffect(() => {
         refresh();
     }, [refresh]);
 
-    return { songs, setSongs, loading, error, refresh };
+    return { songs, setSongs, loading, error, refresh, refreshAndNotify };
 }

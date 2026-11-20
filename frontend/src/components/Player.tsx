@@ -9,9 +9,10 @@ import { getSocket } from "../socket/socket";
 
 interface PlayerProps {
     trackChanged: (id: string) => void;
+    refresh: () => void | Promise<void>
 }
 
-export default function Player({ trackChanged }: PlayerProps) {
+export default function Player({ trackChanged, refresh }: PlayerProps) {
     const accessToken = useAccessToken();
     const { playlistId, userType } = useJamContext();
     const [play, setPlay] = useState(false);
@@ -66,6 +67,7 @@ export default function Player({ trackChanged }: PlayerProps) {
     console.log("USERTYPE:")
     console.log(userType)
 
+    //TODO: Move to separate file
     useEffect(() => {
         const socket = getSocket();
 
@@ -114,10 +116,15 @@ export default function Player({ trackChanged }: PlayerProps) {
             if (!res.ok) console.error("Play failed", res.status, await res.text());
         };
 
+        const onPlaylistUpdated = async() => {
+            console.log("EVENT RECEIVED: PLAYLIST UPDATED")
+            refresh()
+        }
+
         socket.on("togglePlay", onRemoteToggle);
         socket.on("progressChanged", onRemoteProgressChanged);
         socket.on("trackChanged", onRemoteTrackChanged);
-
+        socket.on("playlistUpdated", onPlaylistUpdated);
 
         return () => {
             socket.off("togglePlay", onRemoteToggle);

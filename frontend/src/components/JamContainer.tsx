@@ -13,7 +13,7 @@ export default function JamContainer()
     const { playlistId } = useJamContext();
     
     //Playlist states (hook to get songs)
-    const { songs, setSongs, loading, error, refresh } = useSetPlaylistSongs(accessToken, playlistId);
+    const { songs, setSongs, loading, error, refresh, refreshAndNotify } = useSetPlaylistSongs(accessToken, playlistId);
     const [currentTrackId, setCurrentTrackId] = useState<string>("");
 
     if(playlistId === null) 
@@ -34,12 +34,13 @@ export default function JamContainer()
                 </main>
 
                 <aside className="search-area">
-                    <Search refresh={refresh} />
+                    <Search refreshAndNotify={refreshAndNotify} />
                 </aside>
 
                 <footer className="player-area">
                     <Player
-                        trackChanged={setCurrentTrackId}/>
+                        trackChanged={setCurrentTrackId}
+                        refresh={refresh}/>
                 </footer>
             </div>
         </>

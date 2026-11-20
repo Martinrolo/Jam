@@ -2,13 +2,14 @@ import type { Track } from '../misc/types';
 import { API } from '../misc/constants';
 import { useAccessToken } from '../contexts/AuthContext';
 import { useJamContext } from '../contexts/JamContext';
+import { useSetPlaylistSongs } from '../hooks/useSetPlaylist';
 
 interface SearchResultProps {
     track: Track,
-    refresh: () => void | Promise<void>;
+    refreshAndNotify: () => void | Promise<void>;
 }
 
-function SearchResult({ track, refresh }: SearchResultProps) {
+function SearchResult({ track, refreshAndNotify }: SearchResultProps) {
 
     //TODO: Move all calling logic to custom hook
     const accessToken = useAccessToken();
@@ -28,7 +29,7 @@ function SearchResult({ track, refresh }: SearchResultProps) {
                 }),
             });
             res.json();
-            await refresh();
+            await refreshAndNotify();
     
         } catch (err) {
             throw new Error("Reordering playlist error");

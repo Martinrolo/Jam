@@ -1,7 +1,6 @@
 import { EVENTS } from '../events.js'
 
-import { emitProgressChanged, emitTogglePlay, emitTrackChanged } from '../emitters/playlistEmitter.js'
-import { getIO } from '../socket.js'
+import { emitPlaylistUpdated, emitProgressChanged, emitTogglePlay, emitTrackChanged } from '../emitters/playlistEmitter.js'
 
 export function registerPlaylistHandlers(io, socket) {
     //Join jam room (key is playlistID)
@@ -26,7 +25,13 @@ export function registerPlaylistHandlers(io, socket) {
         emitTogglePlay(playlistId, track, isPlaying)
     }
 
+    const onPlaylistUpdate = (playlistId) => {
+        console.log("PLAYLIST UPDATE " + playlistId)
+        emitPlaylistUpdated(playlistId)
+    }
+
     socket.on(EVENTS.PLAYLIST_JOIN, onJoin)
+    socket.on(EVENTS.PLAYLIST_UPDATED, onPlaylistUpdate)
     socket.on(EVENTS.TRACK_CHANGED, onTrackChanged)
     socket.on(EVENTS.PROGRESS_CHANGED, onProgressChanged)
     socket.on(EVENTS.TOGGLE_PLAY, onTogglePlay)

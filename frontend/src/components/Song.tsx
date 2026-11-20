@@ -14,28 +14,7 @@ interface SongProps {
 }
 
 function Song({ track, index, isDragged, isCurrent, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
-    const accessToken = useAccessToken();
-    
-    const handlePlay = async (trackId: string) => {
-        //TODO: Custom hook for song removal
-        console.log("Play SONG " + trackId)
-
-        try {
-            const res = await fetch(`${API}/playSong`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    accessToken,
-                    trackId,
-                }),
-            });
-
-            if (!res.ok) throw new Error("Failed to remove song");
-
-        } catch (err) {
-            console.log("PLAY SONG ERROR");
-        }
-    }
+    // const accessToken = useAccessToken();
     
     return (
         <>
