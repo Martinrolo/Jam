@@ -21,28 +21,13 @@ export function useJamActions() {
             }
         },
         onProgressChanged: async (timestampMs: number) => { 
-            if(userType === User.Host)
-            {
-                console.log("PROGRES CHANGED")  
-                socket.emit("progressChanged", timestampMs)
-            }
-            else
-            {
-                console.log("GUEST PROGRES CHANGED")
-            }
+            console.log("PROGRES CHANGED")  
+            socket.emit("progressChanged", playlistId, timestampMs)
         },
         onTogglePlay: async (track: string, isPlaying: boolean) => { 
-            if(userType === User.Host)
-            {
-                //Emit event to server, to advise host pressed play
-                console.log("PLAY BUTTON PRESSED" )
-                socket.emit("togglePlay", playlistId, track, isPlaying)
-            }
-            else
-            {
-                // console.log("GUEST PLAY BUTTON PRESS")
-            }
+
+            console.log("PLAY BUTTON PRESSED" )
+            socket.emit("togglePlay", playlistId, track, isPlaying)
         },
     }), [playlistId]);
-    // }), [playlistId, socket]);
 }

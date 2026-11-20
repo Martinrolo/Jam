@@ -1,6 +1,6 @@
 import { EVENTS } from '../events.js'
 
-import { emitTogglePlay } from '../emitters/playlistEmitter.js'
+import { emitProgressChanged, emitTogglePlay } from '../emitters/playlistEmitter.js'
 import { getIO } from '../socket.js'
 
 export function registerPlaylistHandlers(io, socket) {
@@ -17,8 +17,8 @@ export function registerPlaylistHandlers(io, socket) {
     }
 
     const onProgressChanged = (playlistId, timestampMs) => {
-        console.log("PROGRESS CHANGED SERVER")
-        
+        console.log("PROGRESS CHANGED SERVER", playlistId, timestampMs);
+        emitProgressChanged(playlistId, timestampMs);
     }
 
     const onTogglePlay = (playlistId, track, isPlaying) => {

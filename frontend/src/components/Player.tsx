@@ -66,17 +66,37 @@ export default function Player({ trackChanged }: PlayerProps) {
         const socket = getSocket();
 
         const onRemoteToggle = (track: string, isPlaying: boolean) => {
-            console.log("EVENT RECEIVED: CLIENT TOGGLE PLAY")
+            console.log("EVENT RECEIVED: TOGGLE PLAY")
             console.log(track)
             console.log(isPlaying)
 
-            setUri([track]);
             setPlay(isPlaying);
         };
 
+        const onRemoteProgressChanged = async (timestampMs: number) => {
+            console.log("EVENT RECEIVED: PROGRESS CHANGED")
+            console.log(timestampMs)
+
+            const response = await fetch(
+                `https://api.spotify.com/v1/me/player/seek?position_ms=${Math.round(timestampMs)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            console.log(response)
+        };
+
         socket.on("togglePlay", onRemoteToggle);
+        socket.on("progressChanged", onRemoteProgressChanged);
+
         return () => {
             socket.off("togglePlay", onRemoteToggle);
+
         };
     }, []);
 

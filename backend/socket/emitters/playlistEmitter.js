@@ -11,3 +11,9 @@ export function emitPlaylistUpdated(playlistId, payload) {
 export function emitTogglePlay(playlistId, track, isPlaying) {
     getIO().to(playlistId).emit(EVENTS.TOGGLE_PLAY, track, isPlaying)
 }
+
+export function emitProgressChanged(playlistId, timeStampMs) {
+    getIO().to(playlistId).emit(EVENTS.PROGRESS_CHANGED, timeStampMs)
+}
+
+//TODO: Handlers on song add/delete/jam stop
