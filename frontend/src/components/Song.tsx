@@ -1,6 +1,4 @@
 import type { Track } from '../misc/types';
-import { API } from "../misc/constants";
-import { useAccessToken } from '../contexts/AuthContext';
 
 interface SongProps {
     track: Track;

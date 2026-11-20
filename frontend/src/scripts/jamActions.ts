@@ -3,7 +3,7 @@ import { useJamContext } from "../contexts/JamContext";
 import { getSocket } from "../socket/socket.ts";
 
 export function useJamActions() {
-    const { playlistId, userType } = useJamContext();
+    const { playlistId } = useJamContext();
     const socket = getSocket();
 
     return useMemo(() => ({

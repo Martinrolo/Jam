@@ -2,7 +2,6 @@ import type { Track } from '../misc/types';
 import { API } from '../misc/constants';
 import { useAccessToken } from '../contexts/AuthContext';
 import { useJamContext } from '../contexts/JamContext';
-import { useSetPlaylistSongs } from '../hooks/useSetPlaylist';
 
 interface SearchResultProps {
     track: Track,

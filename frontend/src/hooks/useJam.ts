@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { API } from "../misc/constants";
-import { getSocket, initSocket } from "../socket/socket.ts";
+import { getSocket } from "../socket/socket.ts";
 import { User } from "../misc/types";
 
 const JAM_KEY = "jam";
