@@ -14,7 +14,7 @@ export default defineConfig({
                 rewrite: (path) => path.replace(/^\/api/, ''),
             },
             '/socket.io': {
-                target: 'http://localhost:4000',
+                target: 'http://localhost:8888',
                 ws: true,
                 changeOrigin: true,
             },
