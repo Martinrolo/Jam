@@ -16,4 +16,8 @@ export function emitProgressChanged(playlistId, timeStampMs) {
     getIO().to(playlistId).emit(EVENTS.PROGRESS_CHANGED, timeStampMs)
 }
 
+export function emitTrackChanged(playlistId, trackId) {
+    getIO().to(playlistId).emit(EVENTS.TRACK_CHANGED, trackId)
+}
+
 //TODO: Handlers on song add/delete/jam stop

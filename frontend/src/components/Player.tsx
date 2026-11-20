@@ -15,10 +15,10 @@ export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
     const { playlistId, userType } = useJamContext();
     const [play, setPlay] = useState(false);
-    const [uri, setUri] = useState<string[]>([]);
+    const [canChangeProgress, setCanChangeProgress] = useState(true);
     const lastTrackId = useRef<string | null>(null);
 
-    const { onTrackChange, onProgressChanged: onProgress, onTogglePlay } = useJamActions();
+    const { onTrackChange, onProgressChanged, onTogglePlay } = useJamActions();
 
     if (!accessToken) return null;
 
@@ -42,7 +42,16 @@ export default function Player({ trackChanged }: PlayerProps) {
                 break;
 
             case TYPE.PROGRESS:
-                onProgress(state.progressMs);
+                //TODO: Cooldown to avoid cakkubg too many times
+                if(canChangeProgress)
+                {
+                    onProgressChanged(state.progressMs);
+                    setCanChangeProgress(false);
+                    setTimeout(() => {
+                        console.log("CAN CHANGE PROGRESS AGAIN")
+                        setCanChangeProgress(true)
+                    }, 2000);
+                }
                 break;
         }
 
@@ -50,11 +59,6 @@ export default function Player({ trackChanged }: PlayerProps) {
             console.error(state.errorType, state.error);
         }
     }; 
-
-    //Set playlist in player ONLY for the host
-    // const uris = userType === User.Host 
-    //     ? [`spotify:playlist:${playlistId}`] 
-    //     : uri;
 
     const uris = [`spotify:playlist:${playlistId}`] 
 
@@ -91,12 +95,34 @@ export default function Player({ trackChanged }: PlayerProps) {
             console.log(response)
         };
 
+        const onRemoteTrackChanged = async (trackId: number) => {
+            console.log("EVENT RECEIVED: TRACK CHANGED")
+            console.log(trackId)
+
+            const res = await fetch(
+                `https://api.spotify.com/v1/me/player/play`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ uris: [`spotify:track:${trackId}`] }),
+                }
+                
+            );
+            if (!res.ok) console.error("Play failed", res.status, await res.text());
+        };
+
         socket.on("togglePlay", onRemoteToggle);
         socket.on("progressChanged", onRemoteProgressChanged);
+        socket.on("trackChanged", onRemoteTrackChanged);
+
 
         return () => {
             socket.off("togglePlay", onRemoteToggle);
-
+            socket.off("progressChanged", onRemoteProgressChanged)
+            socket.off("trackChanged", onRemoteTrackChanged)
         };
     }, []);
 
