@@ -1,25 +1,39 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { API } from "../misc/constants";
+import { useAccessToken } from "../contexts/AuthContext";
+import { useJamContext } from "../contexts/JamContext";
+import { useSocketJamEvents } from "../hooks/useSocketJamEvents";
+import { playlistKey } from "./useSetPlaylist";
 
-export async function reorderPlaylist(
-    accessToken : string, 
-    playlistId: string | null, 
-    rangeStart : number, 
-    insertBefore: number)
-{
-    try {
-        const res = await fetch(`${API}/reorderPlaylist`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ 
-                accessToken,
-                playlistId,
-                rangeStart,
-                insertBefore 
-            }),
-        });
-        res.json();
+export function useReorderPlaylist() {
+    const accessToken = useAccessToken();
+    const { playlistId } = useJamContext();
+    const { notifyPlaylistUpdated } = useSocketJamEvents();
+    const queryClient = useQueryClient();
 
-    } catch (err) {
-        throw new Error("Reordering playlist error");
-    }
+    return useMutation({
+        mutationFn: async ({
+            rangeStart,
+            insertBefore,
+        }: {
+            rangeStart: number;
+            insertBefore: number;
+        }) => {
+            const res = await fetch(`${API}/reorderPlaylist`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    accessToken,
+                    playlistId,
+                    rangeStart,
+                    insertBefore,
+                }),
+            });
+            if (!res.ok) throw new Error("Failed to reorder playlist");
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: playlistKey(playlistId) });
+            notifyPlaylistUpdated();
+        },
+    });
 }

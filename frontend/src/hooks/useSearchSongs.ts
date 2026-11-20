@@ -1,45 +1,50 @@
+import { useQuery  } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { API } from "../misc/constants";
 import type { Track } from "../misc/types";
+import { useAccessToken } from "../contexts/AuthContext";
 
-export function useSearchSongs(accessToken : string)
+async function searchTracks(
+    accessToken: string,
+    searchText: string,
+    signal: AbortSignal
+): Promise<Track[]> {
+
+    const res = await fetch(`${API}/search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken, searchText }),
+        signal
+    });
+
+
+    if(!res.ok) throw new Error(`Search track failed: ${res.status}`)
+    return res.json();
+}
+
+export function useSearchSongs()
 {
     const [searchText, setSearchText] = useState("");
-    const [searchResults, setSearchResults] = useState<Track[]>([]);
+    const [debouncedText, setDebouncedText] = useState("");
+    const accessToken = useAccessToken();
 
     useEffect(() => {
-        if(!searchText) 
-        {
-            setSearchResults([]);
-            return;
-        }
+        const id = setTimeout(() => setDebouncedText(searchText), 300);
+        return () => clearTimeout(id);
+    }, [searchText])
 
-        let ignoreResult = false;
+    const { data, isLoading, error } = useQuery({
+        queryKey: ["search", debouncedText],
+        queryFn: ({ signal }) => searchTracks(accessToken, debouncedText, signal),
+        enabled: !!debouncedText,
+        staleTime: 60_000,
+    });
 
-        async function searchTracks(searchText: string)
-        {
-            try {
-                const res = await fetch(`${API}/search`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ accessToken, searchText }),
-                });
-
-                if (!res.ok) console.log("Error");
-
-                if(!ignoreResult) setSearchResults(await res.json());
-                console.log(searchResults)
-
-            } catch (err) {
-                console.log("Error")
-            }
-        }
-
-        searchTracks(searchText);
-        return () => {
-            ignoreResult = true;
-        };
-    }, [searchText]);
-
-    return { searchText, setSearchText, searchResults };
+    return {    
+        searchText,
+        setSearchText, 
+        searchResults: data ?? [],
+        isLoading,
+        error
+    }
 }

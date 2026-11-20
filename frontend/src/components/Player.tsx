@@ -1,25 +1,30 @@
 import { useState, useRef, useEffect } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
-
 import { useAccessToken } from "../contexts/AuthContext";
 import { useJamContext } from "../contexts/JamContext";
-import { useJamActions } from "../scripts/jamActions";
+import { useSocketJamEvents } from "../hooks/useSocketJamEvents";
 import { getSocket } from "../socket/socket";
+import { playlistKey } from "../hooks/useSetPlaylist";
+import { useQueryClient } from "@tanstack/react-query";
+import { useProgressChange, useTrackChange } from "../hooks/usePlaybackEvents";
 
 interface PlayerProps {
     trackChanged: (id: string) => void;
-    refresh: () => void | Promise<void>
 }
 
-export default function Player({ trackChanged, refresh }: PlayerProps) {
+export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
-    const { playlistId, userType } = useJamContext();
+    const { playlistId } = useJamContext();
     const [play, setPlay] = useState(false);
     const [canChangeProgress, setCanChangeProgress] = useState(true);
     const lastTrackId = useRef<string | null>(null);
+    const queryClient = useQueryClient();
+    
 
-    const { onTrackChange, onProgressChanged, onTogglePlay } = useJamActions();
+    const { onTrackChange, onProgressChanged, onTogglePlay } = useSocketJamEvents();
+    const { mutate: changeTrack } = useTrackChange();
+    const { mutate: changeProgress } = useProgressChange();
 
     if (!accessToken) return null;
 
@@ -43,7 +48,6 @@ export default function Player({ trackChanged, refresh }: PlayerProps) {
                 break;
 
             case TYPE.PROGRESS:
-                //TODO: Cooldown to avoid cakkubg too many times
                 if(canChangeProgress)
                 {
                     onProgressChanged(state.progressMs);
@@ -63,11 +67,6 @@ export default function Player({ trackChanged, refresh }: PlayerProps) {
 
     const uris = [`spotify:playlist:${playlistId}`] 
 
-    console.log(uris)
-    console.log("USERTYPE:")
-    console.log(userType)
-
-    //TODO: Move to separate file
     useEffect(() => {
         const socket = getSocket();
 
@@ -81,45 +80,18 @@ export default function Player({ trackChanged, refresh }: PlayerProps) {
 
         const onRemoteProgressChanged = async (timestampMs: number) => {
             console.log("EVENT RECEIVED: PROGRESS CHANGED")
-            console.log(timestampMs)
-
-            const response = await fetch(
-                `https://api.spotify.com/v1/me/player/seek?position_ms=${Math.round(timestampMs)}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            console.log(response)
+            changeProgress(timestampMs);
         };
 
-        const onRemoteTrackChanged = async (trackId: number) => {
-            console.log("EVENT RECEIVED: TRACK CHANGED")
-            console.log(trackId)
-
-            const res = await fetch(
-                `https://api.spotify.com/v1/me/player/play`,
-                {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ uris: [`spotify:track:${trackId}`] }),
-                }
-                
-            );
-            if (!res.ok) console.error("Play failed", res.status, await res.text());
+        const onRemoteTrackChanged = (trackId: string) => {
+            console.log("EVENT RECEIVED: TRACK CHANGED", trackId);
+            changeTrack(trackId);
         };
 
-        const onPlaylistUpdated = async() => {
-            console.log("EVENT RECEIVED: PLAYLIST UPDATED")
-            refresh()
-        }
+        const onPlaylistUpdated = () => {
+            console.log("EVENT RECEIVED: PLAYLIST UPDATED");
+            queryClient.invalidateQueries({ queryKey: playlistKey(playlistId) });
+        };
 
         socket.on("togglePlay", onRemoteToggle);
         socket.on("progressChanged", onRemoteProgressChanged);
@@ -130,6 +102,7 @@ export default function Player({ trackChanged, refresh }: PlayerProps) {
             socket.off("togglePlay", onRemoteToggle);
             socket.off("progressChanged", onRemoteProgressChanged)
             socket.off("trackChanged", onRemoteTrackChanged)
+            socket.off("playlistUpdated", onPlaylistUpdated);
         };
     }, []);
 

@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { Track } from "../misc/types";
 import { API } from "../misc/constants";
-import { getSocket } from "../socket/socket";
+import { useAccessToken } from "../contexts/AuthContext";
 
-export function useSetPlaylistSongs(accessToken : string, playlistId: string | null)
+export const playlistKey = (playlistId: string) =>
+    ["playlist", playlistId] as const;
+
+export function usePlaylistSongs(playlistId: string)
 {
-    const [songs, setSongs] = useState<Track[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const accessToken = useAccessToken();
 
-    const refresh = useCallback(async () => {
-        if (!playlistId) {
-            console.log("NO PLAYLIST TO LOAD")
-            setLoading(false);
-            return;
-        }
-
-        console.log("PLAYLIST TO REFRESH:")
-        console.log(playlistId)
-
-        try {
-            setError(null);
-
+    const { data, isLoading, error, refetch } = useQuery({
+        queryKey: playlistKey(playlistId),
+        enabled: !!playlistId,
+        queryFn: async(): Promise<Track[]> => {
             const res = await fetch(`${API}/getPlaylistSongs`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -29,26 +21,14 @@ export function useSetPlaylistSongs(accessToken : string, playlistId: string | n
             });
 
             if (!res.ok) throw new Error("Server error");
-
-            const tracks: Track[] = await res.json();
-            setSongs(tracks);
-        } catch {
-            setError("Something went wrong.");
-        } finally {
-            setLoading(false);
+            return res.json();
         }
-    }, [accessToken, playlistId]);
+    })
 
-    const refreshAndNotify = useCallback(async () => {
-        await refresh();
-        if(playlistId) {
-            getSocket().emit("playlistUpdated", playlistId)
-        }
-    }, [refresh, playlistId])
-
-    useEffect(() => {
-        refresh();
-    }, [refresh]);
-
-    return { songs, setSongs, loading, error, refresh, refreshAndNotify };
+    return {
+        songs: data ?? [],
+        loading: isLoading,
+        error: error ? "Something went wrong." : null,
+        refetch,
+    };
 }

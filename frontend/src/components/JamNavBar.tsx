@@ -74,7 +74,7 @@ export default function JamNavBar({
                 <Container fluid>
                     <Navbar.Brand>Jam<span>App</span></Navbar.Brand>
                     <Nav className="ms-auto flex-row gap-2">
-                        {playlistId === null ? (
+                        {playlistId === "" ? (
                             <>
                                 <Button className="btn-green join" onClick={() => setMode("join")}>
                                     Join Jam

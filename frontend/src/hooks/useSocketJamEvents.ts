@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { useJamContext } from "../contexts/JamContext";
+import { useJamContext } from "../contexts/JamContext.tsx";
 import { getSocket } from "../socket/socket.ts";
 
-export function useJamActions() {
+export function useSocketJamEvents() {
     const { playlistId } = useJamContext();
     const socket = getSocket();
 
@@ -19,6 +19,10 @@ export function useJamActions() {
 
             console.log("PLAY BUTTON PRESSED" )
             socket.emit("togglePlay", playlistId, track, isPlaying)
+        },
+        notifyPlaylistUpdated: () => {
+            console.log("PLAYLIST UPDATED")
+            socket.emit("playlistUpdated", playlistId);
         },
     }), [playlistId]);
 }

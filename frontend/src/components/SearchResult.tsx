@@ -1,39 +1,12 @@
 import type { Track } from '../misc/types';
-import { API } from '../misc/constants';
-import { useAccessToken } from '../contexts/AuthContext';
-import { useJamContext } from '../contexts/JamContext';
+import { useAddSong } from '../hooks/useAddSong';
 
 interface SearchResultProps {
     track: Track,
-    refreshAndNotify: () => void | Promise<void>;
 }
 
-function SearchResult({ track, refreshAndNotify }: SearchResultProps) {
-
-    //TODO: Move all calling logic to custom hook
-    const accessToken = useAccessToken();
-    const { playlistId } = useJamContext();
-
-    const addSong = async (trackId: string) => {
-        console.log("ADD SONG " + trackId)
-
-        try {
-            const res = await fetch(`${API}/addSong`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    accessToken,
-                    playlistId,
-                    trackId,
-                }),
-            });
-            res.json();
-            await refreshAndNotify();
-    
-        } catch (err) {
-            throw new Error("Reordering playlist error");
-        }
-    }
+function SearchResult({ track }: SearchResultProps) {
+    const { mutate: addSong, isPending } = useAddSong();
 
     return (
         <>
@@ -49,7 +22,12 @@ function SearchResult({ track, refreshAndNotify }: SearchResultProps) {
 
 
                     <div className="song-actions">
-                        <button onClick={() => addSong(track.id)} type="button" className="btn btn-song">+</button>
+                        <button onClick={() => addSong(track.id)} 
+                        type="button" 
+                        className="btn btn-song"
+                        disabled={isPending}
+                        >
+                            +</button>
                     </div>
                 </div>
 

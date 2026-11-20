@@ -1,16 +1,18 @@
 import { Container, Form } from "react-bootstrap";
 import SearchResult from "./SearchResult";
 import { useSearchSongs } from "../hooks/useSearchSongs";
-import { useAccessToken } from "../contexts/AuthContext";
 
-interface SearchProps {
-    refreshAndNotify: () => void | Promise<void>;
-}
+// interface SearchProps {
+//     refreshAndNotify: () => void | Promise<void>;
+// }
 
-export default function Search({ refreshAndNotify }: SearchProps)
+export default function Search()
 {
-    const accessToken = useAccessToken();
-    const { searchText, setSearchText, searchResults } = useSearchSongs(accessToken);
+    const { searchText, setSearchText, searchResults, isLoading, error } = useSearchSongs();
+    
+    if(isLoading) return <h1>Loading...</h1>
+    if(error) return <h1>Server error</h1>
+    
     return (
         <>
             <Container className="search-container">
@@ -22,7 +24,7 @@ export default function Search({ refreshAndNotify }: SearchProps)
                 />
                     <div className="search-results">
                         {searchResults.map((track) => (
-                            <SearchResult key={track.id} track={track} refreshAndNotify={refreshAndNotify}/>
+                            <SearchResult key={track.id} track={track}/>
                         ))}
                     </div>
             </Container>

@@ -28,7 +28,7 @@ async function deletePlaylist(accessToken: string, playlistId: string)
 
 export function useJam(accessToken: string | null)
 {
-    const [playlistId, setPlaylistId] = useState<string | null>(null);
+    const [playlistId, setPlaylistId] = useState<string>("");
     const [userType, setUserType] = useState<User | null>(null);
 
     const createJam = useCallback(async(playlistName: string) => {
@@ -91,7 +91,7 @@ export function useJam(accessToken: string | null)
             await deletePlaylist(accessToken, playlistId);
             localStorage.removeItem(JAM_KEY);
             socket.emit("jamEnd", playlistId);
-            setPlaylistId(null);
+            setPlaylistId("");
         } catch (err) {
             console.log("DELETE JAM ERROR", err);
         }
@@ -114,7 +114,7 @@ export function useJam(accessToken: string | null)
                 } else {
                     await deletePlaylist(accessToken, jam.playlistId);
                     localStorage.removeItem(JAM_KEY);
-                    setPlaylistId(null);
+                    setPlaylistId("");
                 }
             } catch (err) {
                 console.log("JAM RESTORE ERROR", err);
