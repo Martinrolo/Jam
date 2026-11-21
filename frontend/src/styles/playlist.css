@@ -103,5 +103,26 @@
     font-weight: bolder;
 }
 
-/* Song appear animation */
+.playlist-area,
+.search-area {
+    scrollbar-width: thin;                              
+    scrollbar-color: var(--hoverSong) transparent;     
+}
+
+.playlist-area::-webkit-scrollbar,
+.search-area::-webkit-scrollbar { width: 8px; }
+
+.playlist-area::-webkit-scrollbar-track,
+.search-area::-webkit-scrollbar-track { background: transparent; }
+
+.playlist-area::-webkit-scrollbar-thumb,
+.search-area::-webkit-scrollbar-thumb {
+    background: var(--hoverSong);
+    border-radius: 999px;
+}
+
+.playlist-area::-webkit-scrollbar-thumb:hover,
+.search-area::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/*song appear animation */
 @keyframes song-in { from { opacity: 0; transform: translateY(6px); } }

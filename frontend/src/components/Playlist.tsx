@@ -1,10 +1,11 @@
 import { useState } from "react";
 import Song from "./Song";
 import { moveItem } from "../misc/utils";
-import type { Track } from "../misc/types";
+import { User, type Track } from "../misc/types";
 import PlaylistNavbar from "./PlaylistNavbar";
 import { useRemoveSong } from "../hooks/useRemoveSong";
 import { useReorderPlaylist } from "../hooks/useReorderPlaylist";
+import { useJamContext } from "../contexts/JamContext";
 
 interface PlaylistProps {
     songs: Track[];
@@ -16,6 +17,7 @@ interface PlaylistProps {
 export default function Playlist({ songs, loading, error, currentTrackId }: PlaylistProps) {
     const { mutate: removeSong } = useRemoveSong();
     const { mutate: reorder } = useReorderPlaylist();
+    const { userType } = useJamContext();
 
     // Local copy of the list, only used while dragging (null = show the server data)
     const [dragSongs, setDragSongs] = useState<Track[] | null>(null);
@@ -58,9 +60,12 @@ export default function Playlist({ songs, loading, error, currentTrackId }: Play
         <>
 
             {/* //TODO: Only show navbar if it is the host */}
+            { userType === User.Host ? (
+                <PlaylistNavbar songs={songs}/>
+            ) : (
+                <></>
+            )}
 
-
-            <PlaylistNavbar songs={songs}/>
 
             <div className="playlist">
                 {displayedSongs.map((track, index) => (

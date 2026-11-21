@@ -20,6 +20,10 @@ export default function JamContainer()
     return(
         <>
             <div className="dashboard-container">
+                <aside className="search-area">
+                    <Search/>
+                </aside>
+
                 <main className="playlist-area">
                     <Playlist
                         songs={songs}
@@ -28,10 +32,6 @@ export default function JamContainer()
                         currentTrackId={currentTrackId}
                     />
                 </main>
-
-                <aside className="search-area">
-                    <Search/>
-                </aside>
 
                 <footer className="player-area">
                     <Player trackChanged={setCurrentTrackId}/>

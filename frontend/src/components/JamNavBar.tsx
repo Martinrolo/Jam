@@ -6,6 +6,7 @@ import type { Profile } from '../hooks/getProfile';
 import { useJamContext } from '../contexts/JamContext';
 import SpotifyPopup from './Popup';
 import { useState } from 'react';
+import { User } from '../misc/types';
 
 interface JamNavBarProps {
     profile: Profile | null;
@@ -18,7 +19,7 @@ export default function JamNavBar({
     profile,
     onLogout,
 }: JamNavBarProps) {
-    const { playlistId, createJam, joinJam, stopJam } = useJamContext();
+    const { playlistId, userType, createJam, joinJam, stopJam, leaveJam } = useJamContext();
     const [mode, setMode] = useState<JamMode>(null)
 
     const handleJoinJam = (playlistId: string) => {
@@ -33,6 +34,11 @@ export default function JamNavBar({
     const handleStopJam = () => {
         stopJam();
     }
+
+    const handleLeaveJam = () => {
+        leaveJam()
+    }
+
 
     const handlePopupAction = (nameOrId: string) => {
         if (mode === "join") handleJoinJam(nameOrId);
@@ -77,8 +83,7 @@ export default function JamNavBar({
 
 
                         {/* //TODO: "leave jam" if its a guest joining */}
-
-                        {playlistId === "" ? (
+                        { playlistId === "" ? (
                             <>
                                 <Button className="btn-green join" onClick={() => setMode("join")}>
                                     Join Jam
@@ -87,12 +92,18 @@ export default function JamNavBar({
                                     + Create Jam
                                 </Button>
                             </>
-
-                        ) : (
+                        ) : userType === User.Host ? (
                             <Button variant="danger" onClick={handleStopJam}>
                                 Stop Jam
                             </Button>
+                        ) : (
+                            <Button variant="danger" onClick={handleLeaveJam}>
+                                Leave Jam
+                            </Button>
                         )}
+
+
+                        
                         <Button className="btn-danger" onClick={onLogout} variant="outline-danger">Logout</Button>
                         {profile && (
                             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

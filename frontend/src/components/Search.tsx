@@ -10,9 +10,10 @@ export default function Search()
 {
     const { searchText, setSearchText, searchResults, isLoading, error } = useSearchSongs();
     
-    if(isLoading) return <h1>Loading...</h1>
     if(error) return <h1>Server error</h1>
     
+    //TODO: Not remove form when isLoading
+
     return (
         <>
             <Container className="search-container">
@@ -22,11 +23,16 @@ export default function Search()
                     value={searchText}
                     onChange={e => setSearchText(e.target.value)}
                 />
-                    <div className="search-results">
-                        {searchResults.map((track) => (
-                            <SearchResult key={track.id} track={track}/>
-                        ))}
-                    </div>
+                    {isLoading ? (
+                        <h1>Loading...</h1>
+                    ) : ( 
+                        <div className="search-results">
+                            {searchResults.map((track) => (
+                                <SearchResult key={track.id} track={track}/>
+                            ))}
+                        </div>
+                    )}
+
             </Container>
 
         </>

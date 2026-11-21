@@ -16,6 +16,7 @@ const readStoredJam = () => {
     }
 };
 
+//TODO: Move to mutation
 async function deletePlaylist(accessToken: string, playlistId: string) 
 {
     const res = await fetch(`${API}/deletePlaylist`, {
@@ -97,6 +98,15 @@ export function useJam(accessToken: string | null)
         }
     }, [accessToken, playlistId]);
 
+    //TODO
+    const leaveJam = useCallback( () => {
+        if (!playlistId) return;
+
+        localStorage.removeItem(JAM_KEY);
+        socket.emit("jamLeave", playlistId)
+        setPlaylistId("");
+    }, [accessToken, playlistId])
+
     //ON DASHBOARD LOAD / BOOT (only when testing/server reload)
     useEffect(() => {
         const jam = readStoredJam();
@@ -122,5 +132,5 @@ export function useJam(accessToken: string | null)
         })();
     }, [accessToken]);
 
-    return { playlistId, userType, createJam, joinJam, stopJam}
+    return { playlistId, userType, createJam, joinJam, stopJam, leaveJam}
 }
