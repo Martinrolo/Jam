@@ -3,9 +3,9 @@ import { API } from "../misc/constants";
 import { getSocket } from "../socket/socket.ts";
 import { User } from "../misc/types";
 
-const JAM_KEY = "jam";
-type StoredJam = { playlistId: string; bootId: string };
 const socket = getSocket();
+const JAM_KEY = "jam";
+type StoredJam = { playlistId: string; user: User, bootId: string };
 
 const readStoredJam = () => {
     try {
@@ -49,11 +49,8 @@ export function useJam(accessToken: string | null)
             //Set the jam in local storage, to keep it alive in case of refresh
             localStorage.setItem(
                 JAM_KEY,
-                JSON.stringify({ playlistId: data.id, bootId: data.bootId })
+                JSON.stringify({ playlistId: data.id, user: User.Host, bootId: data.bootId })
             );
-
-            //Set the playlist ID and create the socket
-            //TODO: Set user type in localstorage
 
             setUserType(User.Host)
             setPlaylistId(data.id)
@@ -71,14 +68,15 @@ export function useJam(accessToken: string | null)
             setUserType(User.Guest)
             setPlaylistId(playlistId)
 
-            //Socket
+            //Socket event
             socket.connect();
             socket.emit("playlistJoin", playlistId);
 
+            localStorage.setItem(
+                JAM_KEY,
+                JSON.stringify({ playlistId: playlistId, user: User.Guest, bootId: "GUEST"})
+            );
 
-            //I need to:
-            // - Receive the jam key and set it in localstorage
-            //Need to add user as collaborator
 
         } catch (err) {
             console.log("CREATE JAM ERROR", err);
@@ -119,12 +117,23 @@ export function useJam(accessToken: string | null)
                 const { bootId } = await res.json();
 
                 //if bootId is the same, we are in the same server, so it is just a refresh
-                if (bootId === jam.bootId) {
+                if (bootId === jam.bootId || jam.bootId == "GUEST") {
                     setPlaylistId(jam.playlistId);
-                } else {
+                    setUserType(jam.user)
+                    socket.connect();
+                    socket.emit("playlistJoin", jam.playlistId);
+
+                    //TODO: Set player data when one person joins and the other
+                    //person is still in the jam
+
+                } 
+                //Else it is old jam data, delete it
+                else {
                     await deletePlaylist(accessToken, jam.playlistId);
                     localStorage.removeItem(JAM_KEY);
                     setPlaylistId("");
+                    console.log("DELETE")
+
                 }
             } catch (err) {
                 console.log("JAM RESTORE ERROR", err);
