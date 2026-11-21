@@ -11,7 +11,7 @@ export default function JamContainer()
     const { playlistId } = useJamContext();
     
     //Playlist states (hook to get songs)
-    const { songs, loading, error, refetch } = usePlaylistSongs(playlistId);
+    const { songs, loading, error } = usePlaylistSongs(playlistId);
     const [currentTrackId, setCurrentTrackId] = useState<string>("");
 
     if(playlistId === "") 

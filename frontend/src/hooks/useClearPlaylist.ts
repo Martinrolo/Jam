@@ -1,26 +1,37 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAccessToken } from "../contexts/AuthContext";
+import { useJamContext } from "../contexts/JamContext";
 import { API } from "../misc/constants";
 import type { Track } from "../misc/types";
+import { useSocketJamEvents } from "./useSocketJamEvents";
+import { playlistKey } from "./useSetPlaylist";
 
-export async function clearPlaylist(accessToken: string, playlistId: string | null, tracks: Track[]) {
-
-    //set the URI's in a list  (max 100)
-    const chunk = tracks.slice(0, 100);
-    const items = chunk.map((track) => ({uri: track.uri}));
+export function useClearPlaylist() {
+    const accessToken = useAccessToken();
+    const { playlistId } = useJamContext();
+    const { notifyPlaylistUpdated } = useSocketJamEvents();
+    const queryClient = useQueryClient();
     
-    try {
-        const res = await fetch(`${API}/clearPlaylist`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ 
-                accessToken,
-                playlistId,
-                items: items
-            }),
-        });
+    return useMutation({
+        mutationFn: async(items: Track[]) => {
+            const res = await fetch(`${API}/clearPlaylist`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    accessToken,
+                    playlistId,
+                    items: items
+                }),
+            });
 
-        if (!res.ok) throw new Error("Server error");
-        const data = await res.json()
-        console.log(data)
-    } catch {
-    }
+            console.log("MUTATION CELAR PALYLIST")
+            if (!res.ok) throw new Error("Failed to clear playlist");
+        },
+
+        //Refresh playlist when success
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: playlistKey(playlistId) });
+            notifyPlaylistUpdated();
+        },
+    })
 }

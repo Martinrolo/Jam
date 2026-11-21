@@ -17,6 +17,8 @@ export default function SpotifyPopup({
     title, actionBtnLabel, body, placeHolder} : SpotifyPopupProps) {
 
     const [nameOrId, setNameOrId] = useState("");
+    const disabled = nameOrId === "";
+
     if (!open) return null;
 
     return (
@@ -36,11 +38,12 @@ export default function SpotifyPopup({
                         placeholder={placeHolder}
                         value={nameOrId}
                         onChange={(e) => setNameOrId(e.target.value)}
+                        required={true}
                     />
                 </Container>
                 <div className="buttons">
                     <button className="cancel-btn" onClick={onCancel}> Cancel</button>
-                    <button onClick={() => onAction(nameOrId)}> {actionBtnLabel} </button>
+                    <button disabled={disabled} onClick={() => onAction(nameOrId)}> {actionBtnLabel} </button>
                 </div>
             </div>
         </div>

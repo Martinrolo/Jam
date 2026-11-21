@@ -2,24 +2,22 @@ import { Button } from "react-bootstrap";
 import { Check2, Link45deg } from "react-bootstrap-icons";
 import { useJamContext } from "../contexts/JamContext";
 import { useState } from "react";
+import type { Track } from "../misc/types";
+import { useClearPlaylist } from "../hooks/useClearPlaylist";
 
-export default function PlaylistNavbar()
+interface PlaylistProps {
+    songs: Track[];
+}
+
+export default function PlaylistNavbar({ songs }: PlaylistProps)
 {
     const { playlistId } = useJamContext();
     const [copied, setCopied] = useState(false);
-    
-    // const handleClear = async () => {
-    //     //Removing songs and refresh list
-    //     try {
-    //         //clear playlist in the API
-    //         await clearPlaylist(accessToken, playlistId, songs);
-    //         refresh();
-    //     } catch(err) {
-    //         console.log("REMOVAL SONG ERROR");  
-    //         console.log(err);      
+    const { mutate: clearPlaylist } = useClearPlaylist();
 
-    //     }
-    // };
+    const handleClear = () => {
+        clearPlaylist(songs);
+    }
 
     const handleCopyLink = async () => {
         if (!navigator.clipboard) {
@@ -37,7 +35,9 @@ export default function PlaylistNavbar()
     return(
         <>
             <div className="playlist-navbar">   
-                {/* <Button className="btn-danger clear-playlist" onClick={handleClear} variant="outline-danger">Clear playlist</Button> */}
+                <Button className="btn-danger clear-playlist" 
+                    onClick={handleClear} variant="outline-danger">
+                    Clear playlist</Button>
                 <p>
                     <span>Playlist ID:</span> {playlistId}
                     <Button

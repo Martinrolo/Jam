@@ -56,7 +56,11 @@ export default function Playlist({ songs, loading, error, currentTrackId }: Play
 
     return (
         <>
-            <PlaylistNavbar/>
+
+            {/* //TODO: Only show navbar if it is the host */}
+
+
+            <PlaylistNavbar songs={songs}/>
 
             <div className="playlist">
                 {displayedSongs.map((track, index) => (
