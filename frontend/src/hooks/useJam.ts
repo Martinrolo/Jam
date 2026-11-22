@@ -32,6 +32,20 @@ export function useJam(accessToken: string | null)
     const [playlistId, setPlaylistId] = useState<string>("");
     const [userType, setUserType] = useState<User | null>(null);
 
+    useEffect(() => {
+        if (!playlistId) return;
+
+        const join = () => socket.emit("playlistJoin", playlistId);
+
+        socket.on("connect", join);
+        if (socket.connected) join();
+        else socket.connect();
+
+        return () => {
+            socket.off("connect", join);
+        };
+    }, [playlistId]);
+
     const createJam = useCallback(async(playlistName: string) => {
         try {
             const res = await fetch(`${API}/createPlaylist`, {
@@ -54,8 +68,6 @@ export function useJam(accessToken: string | null)
 
             setUserType(User.Host)
             setPlaylistId(data.id)
-            socket.connect();
-            socket.emit("playlistJoin", data.id);
 
         } catch (err) {
             console.log("CREATE JAM ERROR", err);
@@ -66,10 +78,6 @@ export function useJam(accessToken: string | null)
         try {
             setUserType(User.Guest)
             setPlaylistId(playlistId)
-
-            //Socket event
-            socket.connect();
-            socket.emit("playlistJoin", playlistId);
 
             localStorage.setItem(
                 JAM_KEY,
