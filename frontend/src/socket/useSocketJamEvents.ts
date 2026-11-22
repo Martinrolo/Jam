@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useJamContext } from "../contexts/JamContext.tsx";
-import { getSocket } from "../socket/socket.ts";
+import { getSocket } from "./socket.ts";
 
-export function useSocketJamEvents() {
+export function socketEvents() {
     const { playlistId } = useJamContext();
     const socket = getSocket();
 
