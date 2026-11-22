@@ -42,6 +42,9 @@ let jamEventsRouter = Router()
             return res.status(response.status).json({ error: "Spotify play request failed" });
         }
 
+        console.log("RESPONSE:")
+        console.log(response)
+
         res.json(await response.json());
     })
 

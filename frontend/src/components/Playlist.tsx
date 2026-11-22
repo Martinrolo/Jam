@@ -58,8 +58,6 @@ export default function Playlist({ songs, loading, error, currentTrackId }: Play
 
     return (
         <>
-
-            {/* //TODO: Only show navbar if it is the host */}
             { userType === User.Host ? (
                 <PlaylistNavbar songs={songs}/>
             ) : (

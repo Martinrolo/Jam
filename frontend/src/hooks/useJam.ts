@@ -94,15 +94,18 @@ export function useJam(accessToken: string | null)
         } catch (err) {
             console.log("DELETE JAM ERROR", err);
         }
+
+        //TODO (in other file): Advise guest that jam is finished
     }, [accessToken, playlistId]);
 
-    //TODO
     const leaveJam = useCallback( () => {
         if (!playlistId) return;
 
         localStorage.removeItem(JAM_KEY);
         socket.emit("jamLeave", playlistId)
         setPlaylistId("");
+
+        //TODO (in other file): Advise host that guest left jam
     }, [accessToken, playlistId])
 
     //ON DASHBOARD LOAD / BOOT (only when testing/server reload)
