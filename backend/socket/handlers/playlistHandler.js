@@ -12,22 +12,22 @@ export function registerPlaylistHandlers(io, socket) {
 
     const onTrackChanged = (playlistId, trackId) => {
         console.log("TRACK CHANGED SERVER")
-        emitTrackChanged(playlistId, trackId);
+        emitTrackChanged(socket, playlistId, trackId);
     }
 
     const onProgressChanged = (playlistId, timestampMs) => {
         console.log("PROGRESS CHANGED SERVER", playlistId, timestampMs);
-        emitProgressChanged(playlistId, timestampMs);
+        emitProgressChanged(socket, playlistId, timestampMs);
     }
 
     const onTogglePlay = (playlistId, track, isPlaying) => {
         console.log("TOGGLE", playlistId, track, isPlaying)
-        emitTogglePlay(playlistId, track, isPlaying)
+        emitTogglePlay(socket, playlistId, track, isPlaying)
     }
 
     const onPlaylistUpdate = (playlistId) => {
         console.log("PLAYLIST UPDATE " + playlistId)
-        emitPlaylistUpdated(playlistId)
+        emitPlaylistUpdated(socket, playlistId)
     }
 
     socket.on(EVENTS.PLAYLIST_JOIN, onJoin)

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
 import { useAccessToken } from "../contexts/AuthContext";
@@ -14,41 +14,49 @@ interface PlayerProps {
 export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
     const { playlistId } = useJamContext();
-    const [play, setPlay] = useState(false);
-
-    //Set songs in player, determine if it is ready (only when player key is same as readykey)
     const { songs } = usePlaylistSongs(playlistId);
-    const playerKey = `${playlistId}:${songs.map((s) => s.uri).join(",")}`;
-    const [readyKey, setReadyKey] = useState<string | null>(null);
-    const ready = readyKey === playerKey;
-    const readyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const [canChangeProgress, setCanChangeProgress] = useState(true);
-    const lastTrackId = useRef<string | null>(null);
-    
     const { onTrackChange, onProgressChanged, onTogglePlay } = useSocketJamEvents();
 
+    const [play, setPlay] = useState(false);
+    const [readyKey, setReadyKey] = useState<string | null>(null);
 
-    if (!accessToken) return null;
+    const lastTrackId = useRef<string | null>(null);
+    const lastProgressSent = useRef(0);
+    const readyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // Derived values: no state or effect needed
+    const uris = useMemo(() => songs.map((s) => s.uri), [songs]); // adjust if your song shape differs
+    const playerKey = `${playlistId}:${uris.join(",")}`;
+    const ready = readyKey === playerKey;
+
+    // Clear pending timer on unmount
+    useEffect(() => {
+        return () => {
+            if (readyTimer.current) clearTimeout(readyTimer.current);
+        };
+    }, []);
 
     useEffect(() => {
-    return () => {
-        if (readyTimer.current) clearTimeout(readyTimer.current);
-    };
-}, []);
+        console.log("uris changed", uris);
+    }, [uris]);
+
+    useEffect(() => {
+        console.log("Player mounted");
+        return () => console.log("Player unmounted");
+    }, []);
+
 
     const handleCallback = (state: CallbackState) => {
-        console.log(state);
-
-        if (state.status === STATUS.READY || state.status === STATUS.RUNNING) {
-            if (readyKey !== playerKey && !readyTimer.current) {
-                const keyToSet = playerKey;
-                //Set key same as player key after 1 second so that the player is ready
-                readyTimer.current = setTimeout(() => {
-                    setReadyKey(keyToSet);
-                    readyTimer.current = null;
-                }, 1000); 
-            }
+        // Mark the player ready for this playlist, 1s after it connects
+        if (
+            (state.status === STATUS.READY || state.status === STATUS.RUNNING) &&
+            readyKey !== playerKey &&
+            !readyTimer.current
+        ) {
+            readyTimer.current = setTimeout(() => {
+                setReadyKey(playerKey);
+                readyTimer.current = null;
+            }, 1000);
         }
 
         switch (state.type) {
@@ -65,13 +73,15 @@ export default function Player({ trackChanged }: PlayerProps) {
                 }
                 break;
 
-            case TYPE.PROGRESS:
-                if (canChangeProgress) {
+            case TYPE.PROGRESS: {
+                // Throttle to once every 2 seconds (ref avoids extra re-renders)
+                const now = Date.now();
+                if (now - lastProgressSent.current > 2000) {
+                    lastProgressSent.current = now;
                     onProgressChanged(state.progressMs);
-                    setCanChangeProgress(false);
-                    setTimeout(() => setCanChangeProgress(true), 2000);
                 }
                 break;
+            }
         }
 
         if (state.status === STATUS.ERROR) {
@@ -79,16 +89,18 @@ export default function Player({ trackChanged }: PlayerProps) {
         }
     };
 
+    // Early return only AFTER all hooks
+    if (!accessToken) return null;
+
     return (
         <>
-            <SocketEvents setPlay={setPlay}/>
+            <SocketEvents setPlay={setPlay} />
             <SpotifyPlayer
                 token={accessToken}
-                showSaveIcon
-                initialVolume={50}
-                callback={handleCallback}
+                uris={uris}
                 play={ready && play}
-                uris={[`spotify:playlist:${playlistId}`] }
+                callback={handleCallback}
+                initialVolume={50}
                 styles={{
                     bgColor: "#181818",
                     color: "#b3b3b3",

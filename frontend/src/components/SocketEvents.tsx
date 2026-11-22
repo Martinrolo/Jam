@@ -4,6 +4,7 @@ import { getSocket } from "../socket/socket";
 import { playlistKey } from "../hooks/useSetPlaylist";
 import { useQueryClient } from "@tanstack/react-query";
 import { useJamContext } from "../contexts/JamContext";
+import type { Track } from "../misc/types";
 
 interface SocketEventsProps {
     setPlay: Dispatch<SetStateAction<boolean>>;
@@ -15,8 +16,6 @@ export function SocketEvents({ setPlay } : SocketEventsProps) {
     const { playlistId } = useJamContext();
     const queryClient = useQueryClient();
 
-
-    //TODO: Move this to separate file/component
     useEffect(() => {
         const socket = getSocket();
 
@@ -36,7 +35,8 @@ export function SocketEvents({ setPlay } : SocketEventsProps) {
 
         const onRemoteTrackChanged = (trackId: string) => {
             console.log("EVENT RECEIVED: TRACK CHANGED", trackId);
-            changeTrack(trackId);
+            const songs = queryClient.getQueryData<Track[]>(playlistKey(playlistId)) ?? [];
+            changeTrack({ trackId, uris: songs.map((s) => s.uri) });
         };
 
         const onPlaylistUpdated = () => {

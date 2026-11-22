@@ -2,20 +2,16 @@ import { Router } from 'express'
 
 let jamEventsRouter = Router()
     .put("/trackChange", async (req, res) => {
-        const accessToken = req.body.accessToken;
-        const trackId = req.body.trackId;
+        const { accessToken, trackId, uris } = req.body;
 
-        const response  = await fetch(
-            `https://api.spotify.com/v1/me/player/play`,
-            {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ uris: [`spotify:track:${trackId}`] }),
-            }
-        );
+        const response = await fetch("https://api.spotify.com/v1/me/player/play", {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ uris, offset: { uri: `spotify:track:${trackId}` } }),
+        });
 
         if (!response.ok) {
             return res.status(response.status).json({ error: "Spotify play request failed" });
@@ -42,10 +38,7 @@ let jamEventsRouter = Router()
             return res.status(response.status).json({ error: "Spotify play request failed" });
         }
 
-        console.log("RESPONSE:")
-        console.log(response)
-
-        res.json(await response.json());
+        res.sendStatus(204);
     })
 
 export { jamEventsRouter };

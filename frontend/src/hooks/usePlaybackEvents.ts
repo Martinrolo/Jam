@@ -6,11 +6,11 @@ export function useTrackChange() {
     const accessToken = useAccessToken();
 
     return useMutation({
-        mutationFn: async (trackId: string) => {
+        mutationFn: async ({ trackId, uris }: { trackId: string; uris: string[] }) => {
             const res = await fetch(`${API}/trackChange`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ accessToken, trackId }),
+                body: JSON.stringify({ accessToken, trackId, uris }),
             });
             if (!res.ok) throw new Error("Failed to change song");
         },

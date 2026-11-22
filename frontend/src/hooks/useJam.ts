@@ -64,7 +64,6 @@ export function useJam(accessToken: string | null)
 
     const joinJam = useCallback(async(playlistId: string) => {
         try {
-            console.log("JOINING JAM")
             setUserType(User.Guest)
             setPlaylistId(playlistId)
 

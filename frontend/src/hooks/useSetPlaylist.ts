@@ -9,6 +9,7 @@ export const playlistKey = (playlistId: string) =>
 export function usePlaylistSongs(playlistId: string)
 {
     const accessToken = useAccessToken();
+    const EMPTY: Track[] = [];
 
     const { data, isLoading, error, refetch } = useQuery({
         queryKey: playlistKey(playlistId),
@@ -26,7 +27,7 @@ export function usePlaylistSongs(playlistId: string)
     })
 
     return {
-        songs: data ?? [],
+        songs: data ?? EMPTY,
         loading: isLoading,
         error: error ? "Something went wrong." : null,
         refetch,
