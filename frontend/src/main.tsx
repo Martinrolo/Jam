@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.tsx'
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -11,9 +11,11 @@ import './styles/playlist.css'
 import './styles/search.css'
 import './styles/popup.css'
 
-const router = createBrowserRouter([
-  { path: "/", element: <App/>},
-]);
+
+const isElectron = navigator.userAgent.includes('Electron');
+const router = isElectron 
+? createHashRouter([{ path: "/", element: <App/>}]) 
+: createBrowserRouter([{ path: "/", element: <App/>}]);
 
 const queryClient = new QueryClient();
 

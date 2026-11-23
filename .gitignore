@@ -1,2 +1,5 @@
 .env
 node_modules
+release
+build
+.env.production
