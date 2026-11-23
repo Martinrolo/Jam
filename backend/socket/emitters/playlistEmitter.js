@@ -21,4 +21,13 @@ export function emitPlaylistUpdated(socket, playlistId) {
     socket.to(playlistId).emit(EVENTS.PLAYLIST_UPDATED)
 }
 
+export function emitQueryPlayback(socket, playlistId) {
+    socket.to(playlistId).emit(EVENTS.QUERY_PLAYBACK)
+}
+
+export function emitPlaybackData(socket, playlistId, playbackData)
+{
+    socket.to(playlistId).emit(EVENTS.PLAYBACK_DATA, playbackData);
+}
+
 //TODO: Handlers on song add/delete/jam stop

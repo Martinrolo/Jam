@@ -35,6 +35,11 @@ export function useJam(accessToken: string | null)
         if (socket.connected) join();
         else socket.connect();
 
+        //Ask for playback
+        socket.emit("queryPlayback", playlistId)
+
+
+
         return () => {
             socket.off("connect", join);
         };
@@ -67,7 +72,6 @@ export function useJam(accessToken: string | null)
                 JAM_KEY,
                 JSON.stringify({ playlistId: playlistId, user: User.Guest, bootId: "GUEST"})
             );
-
 
         } catch (err) {
             console.log("CREATE JAM ERROR", err);
@@ -113,14 +117,15 @@ export function useJam(accessToken: string | null)
                 const { bootId } = await res.json();
 
                 //if bootId is the same, we are in the same server, so it is just a refresh
+                //TODO: refactor, this causes jam to still be valid if guest refreshes.
+                //Make guest fetch the bootId as well
                 if (bootId === jam.bootId || jam.bootId == "GUEST") {
                     setPlaylistId(jam.playlistId);
                     setUserType(jam.user)
                     socket.connect();
                     socket.emit("playlistJoin", jam.playlistId);
 
-                    //TODO: Set player data when one person joins and the other
-                    //person is still in the jam
+                    //TODO: Ask for playback data on page refresh
 
                 } 
                 //Else it is old jam data, delete it

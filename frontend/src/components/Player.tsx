@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
 import { useAccessToken } from "../contexts/AuthContext";
@@ -11,72 +12,20 @@ interface PlayerProps {
     trackChanged: (id: string) => void;
 }
 
+
+
+
 const PROGRESS_THROTTLE_MS = 2000;
+const RELOADS_KEY = "playerReloads";
+let reloading = false;
 
-/**
- * The SDK fires READY locally before Spotify's REST API knows the device.
- * Any /me/player call made in that window returns 404 "Device not found".
- * Poll the device list until our device appears (or give up after ~10s).
- */
-async function waitForDevice(
-    deviceId: string,
-    getToken: () => string | null | undefined,
-    signal: AbortSignal
-): Promise<"found" | "unauthorized" | "timeout" | "aborted"> {
-    let lastSeen: unknown = null;
-    for (let attempt = 0; attempt < 10; attempt++) {
-        if (signal.aborted) return "aborted";
-        try {
-            const res = await fetch("https://api.spotify.com/v1/me/player/devices", {
-                headers: { Authorization: `Bearer ${getToken()}` },
-                signal,
-            });
-            if (res.status === 401) return "unauthorized"; // expired/invalid token
-            if (res.ok) {
-                const data = await res.json();
-                lastSeen = data.devices?.map((d: { id: string; name: string; type: string }) => ({
-                    id: d.id,
-                    name: d.name,
-                    type: d.type,
-                }));
-                if (data.devices?.some((d: { id: string }) => d.id === deviceId)) return "found";
-            }
-        } catch {
-            if (signal.aborted) return "aborted";
-        }
-        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
-    }
-    console.warn("Our SDK device id:", deviceId, "| Spotify's device list:", lastSeen);
-    return "timeout";
-}
-
-/**
- * Make our browser device the active one (play: false = don't start music).
- * Done only after the device is confirmed in the device list, retrying on 404.
- */
-async function activateDevice(
-    deviceId: string,
-    getToken: () => string | null | undefined,
-    signal: AbortSignal
-): Promise<void> {
-    for (let attempt = 0; attempt < 5; attempt++) {
-        if (signal.aborted) return;
-        try {
-            const res = await fetch("https://api.spotify.com/v1/me/player", {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${getToken()}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ device_ids: [deviceId], play: false }),
-                signal,
-            });
-            if (res.ok || res.status !== 404) return;
-        } catch {
-            if (signal.aborted) return;
-        }
-        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
-    }
+// Reload for a fresh SDK device, at most twice in a row
+function reloadOnce() {
+    const count = Number(sessionStorage.getItem(RELOADS_KEY) ?? 0);
+    if (reloading || count >= 2) return;
+    reloading = true;
+    sessionStorage.setItem(RELOADS_KEY, String(count + 1));
+    setTimeout(() => window.location.reload(), 300); // let the pause reach the room first
 }
 
 export default function Player({ trackChanged }: PlayerProps) {
@@ -86,55 +35,59 @@ export default function Player({ trackChanged }: PlayerProps) {
     const { onTrackChange, onProgressChanged, onTogglePlay } = socketEvents();
 
     const [play, setPlay] = useState(false);
-    const [deviceId, setDeviceId] = useState<string | null>(null); // from SDK READY
-    const [registered, setRegistered] = useState(false); // Spotify's API sees it
-
     const lastTrackId = useRef<string | null>(null);
+    const pressedTrackId = useRef("");
     const lastProgressSent = useRef(0);
-    const tokenRef = useRef(accessToken);
-    tokenRef.current = accessToken;
+    const lastRemoteAt = useRef(0);
+    const onPlayFailed = useRef(() => {});
 
-    // Only produce a new array when the actual URIs change, not on every
-    // refetch/re-render, so the library doesn't re-issue play for same content.
+    // New array only when the URIs change, so play isn't re-issued
     const urisKey = songs.map((s) => s.uri).join(",");
     const uris = useMemo(() => (urisKey ? urisKey.split(",") : []), [urisKey]);
 
-    // After READY, wait until Spotify's backend knows the device
+    // Plays from other users come through here, so we can tell them from our own
+    const setPlayFromSocket: Dispatch<SetStateAction<boolean>> = (value) => {
+        lastRemoteAt.current = Date.now();
+        setPlay(value);
+    };
+
+    // Our play was rejected: if WE pressed it, tell the room to stop. Then get a fresh player.
+    onPlayFailed.current = () => {
+        if (Date.now() - lastRemoteAt.current > 2000) {
+            setPlay(false);
+            onTogglePlay(pressedTrackId.current, false);
+        }
+        reloadOnce();
+    };
+
+    // The library doesn't report a failed play, so watch for the 404 ourselves
     useEffect(() => {
-        if (!deviceId) return;
-        setRegistered(false);
-        const controller = new AbortController();
-        (async () => {
-            const getToken = () => tokenRef.current;
-            const result = await waitForDevice(deviceId, getToken, controller.signal);
-            if (result === "aborted") return;
-            if (result === "unauthorized") {
-                // Don't open the gate: every Spotify call would fail anyway.
-                console.error("Spotify rejected the access token (401). Refresh or re-login.");
-                return;
-            }
-            if (result === "timeout") {
-                console.warn("Device never appeared in Spotify's device list; continuing anyway.");
-            } else {
-                await activateDevice(deviceId, getToken, controller.signal);
-            }
-            if (!controller.signal.aborted) setRegistered(true);
-        })();
-        return () => controller.abort();
-    }, [deviceId]);
+        const originalFetch = window.fetch;
+        window.fetch = async (input, init) => {
+            const res = await originalFetch(input, init);
+            const url = input instanceof Request ? input.url : String(input);
+            if (res.status === 404 && url.includes("/v1/me/player/play")) onPlayFailed.current();
+            return res;
+        };
+        return () => {
+            window.fetch = originalFetch;
+        };
+    }, []);
+
+    useEffect(() => {
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        if (nav?.type === "reload") return; 
+
+        const id = setTimeout(() => window.location.reload(), 300);
+        return () => clearTimeout(id);
+    }, []);
 
     const handleCallback = (state: CallbackState) => {
-        if (state.status === STATUS.ERROR) {
-            console.error("Spotify player error:", state.errorType, state.error);
-            return;
-        }
-
-        if (state.status === STATUS.READY && state.deviceId) {
-            setDeviceId(state.deviceId); // no-op if unchanged
-        }
+        if (state.status === STATUS.ERROR) return console.error(state.errorType, state.error);
 
         switch (state.type) {
             case TYPE.PLAYER:
+                pressedTrackId.current = state.track.id;
                 onTogglePlay(state.track.id, state.isPlaying);
                 setPlay(state.isPlaying);
                 break;
@@ -142,6 +95,7 @@ export default function Player({ trackChanged }: PlayerProps) {
             case TYPE.TRACK:
                 if (state.track.id && state.track.id !== lastTrackId.current) {
                     lastTrackId.current = state.track.id;
+                    sessionStorage.removeItem(RELOADS_KEY);
                     trackChanged(state.track.id);
                     onTrackChange(state.track.id);
                 }
@@ -158,18 +112,15 @@ export default function Player({ trackChanged }: PlayerProps) {
         }
     };
 
-    // Early return only AFTER all hooks
     if (!accessToken) return null;
 
     return (
         <>
-            <SocketEvents setPlay={setPlay} />
+            <SocketEvents setPlay={setPlayFromSocket} />
             <SpotifyPlayer
                 token={accessToken}
-                // Hold uris and play back until the device is registered,
-                // so the library never fires its PUT too early.
-                uris={registered ? uris : []}
-                play={registered && play && uris.length > 0}
+                uris={uris}
+                play={play}
                 callback={handleCallback}
                 initialVolume={50}
                 styles={{

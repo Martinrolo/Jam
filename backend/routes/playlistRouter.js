@@ -246,5 +246,29 @@ let playlistRouter = Router()
             res.sendStatus(500);
         }
     })
+    .get("/playback", async (req, res) => {
+        const accessToken = req.headers.authorization?.replace("Bearer ", "");
+        if (!accessToken) return res.sendStatus(401);
+
+        try {
+            const response = await fetch("https://api.spotify.com/v1/me/player", {
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+
+            if (response.status === 204) return res.sendStatus(204);
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                console.error("Spotify error:", response.status, body);
+                return res.status(response.status).json(body);
+            }
+
+            res.json(body);
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(500);
+        }
+    })
 
 export { playlistRouter }
