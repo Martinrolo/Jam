@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { API } from "../misc/constants";
 import { getSocket } from "../socket/socket.ts";
 import { User } from "../misc/types";
+import { useCreatePlaylist, useDeletePlaylist } from "./usePlaylistLifecycle.ts";
 
 const socket = getSocket();
 const JAM_KEY = "jam";
@@ -16,21 +17,14 @@ const readStoredJam = () => {
     }
 };
 
-//TODO: Move to mutation
-async function deletePlaylist(accessToken: string, playlistId: string) 
-{
-    const res = await fetch(`${API}/deletePlaylist`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accessToken, playlistId }),
-    });
-    if (!res.ok) throw new Error("Failed to delete playlist");
-};
-
 export function useJam(accessToken: string | null)
 {
     const [playlistId, setPlaylistId] = useState<string>("");
     const [userType, setUserType] = useState<User | null>(null);
+
+    const { mutateAsync: createPlaylist } = useCreatePlaylist();
+    const { mutateAsync: deletePlaylist } = useDeletePlaylist();
+    
 
     useEffect(() => {
         if (!playlistId) return;
@@ -48,17 +42,7 @@ export function useJam(accessToken: string | null)
 
     const createJam = useCallback(async(playlistName: string) => {
         try {
-            const res = await fetch(`${API}/createPlaylist`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    accessToken,
-                    playlistName
-                }),
-            });
-
-            if (!res.ok) throw new Error("Failed to create playlist");
-            const data = await res.json()
+            const data = await createPlaylist(playlistName);
 
             //Set the jam in local storage, to keep it alive in case of refresh
             localStorage.setItem(
@@ -94,7 +78,7 @@ export function useJam(accessToken: string | null)
         if (!playlistId || !accessToken) return;
 
         try {
-            await deletePlaylist(accessToken, playlistId);
+            await deletePlaylist(playlistId);  
             localStorage.removeItem(JAM_KEY);
             socket.emit("jamEnd", playlistId);
             setPlaylistId("");
@@ -102,7 +86,7 @@ export function useJam(accessToken: string | null)
             console.log("DELETE JAM ERROR", err);
         }
 
-        //TODO (in other file): Advise guest that jam is finished
+        //TODO: Socket event to advise guests
     }, [accessToken, playlistId]);
 
     const leaveJam = useCallback( () => {
@@ -113,6 +97,8 @@ export function useJam(accessToken: string | null)
         setPlaylistId("");
 
         //TODO (in other file): Advise host that guest left jam
+
+
     }, [accessToken, playlistId])
 
     //ON DASHBOARD LOAD / BOOT (only when testing/server reload)
@@ -139,11 +125,9 @@ export function useJam(accessToken: string | null)
                 } 
                 //Else it is old jam data, delete it
                 else {
-                    await deletePlaylist(accessToken, jam.playlistId);
+                    await deletePlaylist(jam.playlistId); 
                     localStorage.removeItem(JAM_KEY);
                     setPlaylistId("");
-                    console.log("DELETE")
-
                 }
             } catch (err) {
                 console.log("JAM RESTORE ERROR", err);

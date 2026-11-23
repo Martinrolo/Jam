@@ -1,5 +1,5 @@
+import { useAddSong } from '../hooks/usePlaylistContents';
 import type { Track } from '../misc/types';
-import { useAddSong } from '../hooks/useAddSong';
 
 interface SearchResultProps {
     track: Track,

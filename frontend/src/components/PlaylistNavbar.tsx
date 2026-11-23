@@ -3,7 +3,7 @@ import { Check2, Link45deg } from "react-bootstrap-icons";
 import { useJamContext } from "../contexts/JamContext";
 import { useState } from "react";
 import type { Track } from "../misc/types";
-import { useClearPlaylist } from "../hooks/useClearPlaylist";
+import { useClearPlaylist } from "../hooks/usePlaylistContents";
 
 interface PlaylistProps {
     songs: Track[];

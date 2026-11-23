@@ -3,7 +3,7 @@ import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
 import { useAccessToken } from "../contexts/AuthContext";
 import { useJamContext } from "../contexts/JamContext";
-import { useSocketJamEvents } from "../hooks/useSocketJamEvents";
+import { socketEvents } from "../socket/useSocketJamEvents";
 import { usePlaylistSongs } from "../hooks/useSetPlaylist";
 import { SocketEvents } from "./SocketEvents";
 
@@ -15,7 +15,7 @@ export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
     const { playlistId } = useJamContext();
     const { songs } = usePlaylistSongs(playlistId);
-    const { onTrackChange, onProgressChanged, onTogglePlay } = useSocketJamEvents();
+    const { onTrackChange, onProgressChanged, onTogglePlay } = socketEvents();
 
     const [play, setPlay] = useState(false);
     const [readyKey, setReadyKey] = useState<string | null>(null);
@@ -46,19 +46,25 @@ export default function Player({ trackChanged }: PlayerProps) {
     }, []);
 
 
-    const handleCallback = (state: CallbackState) => {
-        // Mark the player ready for this playlist, 1s after it connects
-        if (
-            (state.status === STATUS.READY || state.status === STATUS.RUNNING) &&
-            readyKey !== playerKey &&
-            !readyTimer.current
-        ) {
-            readyTimer.current = setTimeout(() => {
-                setReadyKey(playerKey);
-                readyTimer.current = null;
-            }, 1000);
-        }
+    const transferredFor = useRef<string | null>(null);
 
+    const handleCallback = (state: CallbackState) => {
+    if (state.status === STATUS.READY && state.deviceId && transferredFor.current !== state.deviceId) {
+        transferredFor.current = state.deviceId;
+        const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" };
+
+        // 1. Does Spotify see this device at all?
+        fetch("https://api.spotify.com/v1/me/player/devices", { headers })
+            .then((r) => r.json())
+            .then((d) => console.log("devices:", d.devices?.map((x: any) => x.id), "mine:", state.deviceId));
+
+        // 2. Transfer playback to it (this is also the usual fix)
+        fetch("https://api.spotify.com/v1/me/player", {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({ device_ids: [state.deviceId], play: false }),
+        }).then(async (r) => console.log("transfer:", r.status, await r.text()));
+    }
         switch (state.type) {
             case TYPE.PLAYER:
                 onTogglePlay(state.track.id, state.isPlaying);

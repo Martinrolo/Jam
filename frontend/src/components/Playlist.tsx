@@ -3,9 +3,8 @@ import Song from "./Song";
 import { moveItem } from "../misc/utils";
 import { User, type Track } from "../misc/types";
 import PlaylistNavbar from "./PlaylistNavbar";
-import { useRemoveSong } from "../hooks/useRemoveSong";
-import { useReorderPlaylist } from "../hooks/useReorderPlaylist";
 import { useJamContext } from "../contexts/JamContext";
+import { useRemoveSong, useReorderPlaylist } from "../hooks/usePlaylistContents";
 
 interface PlaylistProps {
     songs: Track[];

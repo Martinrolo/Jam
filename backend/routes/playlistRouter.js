@@ -8,41 +8,61 @@ const profileImages = new Map();
 let playlistRouter = Router()
     .get("/bootId", (req, res) => res.json({ bootId: BOOT_ID }))
     .post("/createPlaylist", async (req, res) => {
-        const accessToken = req.body.accessToken;
-        const playlistName = req.body.playlistName;
-        // const uid = req.body.uid
-
-        const spotifyApi = new SpotifyWebApi({
-            clientId: process.env.CLIENT_ID,
-        })
-        spotifyApi.setAccessToken(accessToken);
+        const { accessToken, playlistName } = req.body;
 
         try {
-            const data = await spotifyApi.createPlaylist(playlistName, {
-                public: false,
-                collaborative: true,
-            });
-            res.json({...data.body, bootId: BOOT_ID});
+            const response = await fetch(
+                "https://api.spotify.com/v1/me/playlists",
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        name: playlistName,
+                        public: false,
+                        collaborative: true,
+                        description: "", 
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const error = await response.text();
+                return res.status(response.status).json({ error });
+            }
+
+            const playlist = await response.json();
+            res.json(playlist); // or just { id: playlist.id, name: playlist.name }
         } catch (err) {
-            console.error(err);
-            res.sendStatus(err.statusCode ?? 400);
+            res.status(500).json({ error: err.message });
         }
     })
     .delete("/deletePlaylist", async (req, res) => {
-        const accessToken = req.body.accessToken;
-        const playlistId = req.body.playlistId;
+        const { accessToken, playlistId } = req.body;
 
-        const spotifyApi = new SpotifyWebApi({
-            clientId: process.env.CLIENT_ID,
-        })
-        spotifyApi.setAccessToken(accessToken);
+        const uri = encodeURIComponent(`spotify:playlist:${playlistId}`);
 
         try {
-            const data = await spotifyApi.unfollowPlaylist(playlistId);
-            res.json(data);
+            const response = await fetch(
+                `https://api.spotify.com/v1/me/library?uris=${uri}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                }
+            );
+
+            if (!response.ok) {
+                const error = await response.text();
+                return res.status(response.status).json({ error });
+            }
+
+            res.sendStatus(200);
         } catch (err) {
-            console.error(err);
-            res.sendStatus(err.statusCode ?? 400);
+            res.status(500).json({ error: err.message });
         }
     })
     .post("/getProfile", async (req, res) => {
