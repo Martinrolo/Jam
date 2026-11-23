@@ -57,7 +57,6 @@ export function useJam(accessToken: string | null)
 
             setUserType(User.Host)
             setPlaylistId(data.id)
-
         } catch (err) {
             console.log("CREATE JAM ERROR", err);
         }

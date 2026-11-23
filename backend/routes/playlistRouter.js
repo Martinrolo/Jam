@@ -34,7 +34,7 @@ let playlistRouter = Router()
             }
 
             const playlist = await response.json();
-            res.json(playlist); // or just { id: playlist.id, name: playlist.name }
+            res.json({ id: playlist.id, name: playlist.name, bootId: BOOT_ID}); 
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
