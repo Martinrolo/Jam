@@ -1,7 +1,7 @@
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
-import { Button } from "react-bootstrap";
+import { Button, Dropdown } from "react-bootstrap";
 import type { Profile } from '../hooks/getProfile';
 import { useJamContext } from '../contexts/JamContext';
 import SpotifyPopup from './Popup';
@@ -64,6 +64,13 @@ export default function JamNavBar({
     //Set the config of the popup if a mode was set
     const config = mode ? popupConfig[mode] : null;
 
+    // inside the component, before return:
+    const avatar = profile?.images?.[0]?.url ? (
+        <img src={profile.images[0].url} alt="Profile" className="nav-avatar" />
+    ) : (
+        <div className="nav-avatar" style={{ background: "#444" }} />
+    );
+
     return (
         <>
             <SpotifyPopup 
@@ -75,51 +82,51 @@ export default function JamNavBar({
                 body={config?.body}
                 placeHolder={config?.placeHolder}>
             </SpotifyPopup>
-
             <Navbar variant="dark" className="app-navbar">
                 <Container fluid>
                     <Navbar.Brand>Jam<span>App</span></Navbar.Brand>
-                    <Nav className="ms-auto flex-row gap-2">
 
-
-                        {/* //TODO: "leave jam" if its a guest joining */}
-                        { playlistId === "" ? (
+                    {/* Desktop / tablet: your existing buttons */}
+                    <Nav className="ms-auto flex-row flex-nowrap align-items-center gap-2 d-none d-md-flex">
+                        {playlistId === "" ? (
                             <>
-                                <Button className="btn-green join" onClick={() => setMode("join")}>
-                                    Join Jam
-                                </Button>
-                                <Button className="btn-green" onClick={() => setMode("create")}>
-                                    + Create Jam
-                                </Button>
+                                <Button size="sm" className="btn-green join" onClick={() => setMode("join")}>Join Jam</Button>
+                                <Button size="sm" className="btn-green" onClick={() => setMode("create")}>+ Create Jam</Button>
                             </>
                         ) : userType === User.Host ? (
-                            <Button variant="danger" onClick={handleStopJam}>
-                                Stop Jam
-                            </Button>
+                            <Button size="sm" variant="danger" onClick={handleStopJam}>Stop Jam</Button>
                         ) : (
-                            <Button variant="danger" onClick={handleLeaveJam}>
-                                Leave Jam
-                            </Button>
+                            <Button size="sm" variant="danger" onClick={handleLeaveJam}>Leave Jam</Button>
                         )}
-
-
-                        
-                        <Button className="btn-danger" onClick={onLogout} variant="outline-danger">Logout</Button>
-                        {profile && (
-                            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                                {profile.images?.[0]?.url ? (
-                                    <img
-                                        src={profile.images[0].url}
-                                        width={36}
-                                        height={36}
-                                        style={{ borderRadius: "50%" }}
-                                    />
-                                ) : (
-                                    <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#444" }} />
-                                )}
-                            </div>
-                        )}
+                        <Button size="sm" className="btn-danger" variant="outline-danger" onClick={onLogout}>Logout</Button>
+                        {profile && avatar}
                     </Nav>
+
+                    {/*mobile*/}
+                    <div className="ms-auto d-flex align-items-center gap-2 d-md-none">
+                        <Dropdown align="end">
+                            <Dropdown.Toggle as="button" className="menu-toggle" id="mobile-nav-menu" aria-label="Open menu">
+                                <span className="menu-bar" />
+                                <span className="menu-bar" />
+                                <span className="menu-bar" />
+                            </Dropdown.Toggle>
+                            <Dropdown.Menu variant="dark">
+                                {playlistId === "" ? (
+                                    <>
+                                        <Dropdown.Item onClick={() => setMode("join")}>Join Jam</Dropdown.Item>
+                                        <Dropdown.Item onClick={() => setMode("create")}>+ Create Jam</Dropdown.Item>
+                                    </>
+                                ) : userType === User.Host ? (
+                                    <Dropdown.Item onClick={handleStopJam}>Stop Jam</Dropdown.Item>
+                                ) : (
+                                    <Dropdown.Item onClick={handleLeaveJam}>Leave Jam</Dropdown.Item>
+                                )}
+                                <Dropdown.Divider />
+                                <Dropdown.Item className="text-danger" onClick={onLogout}>Logout</Dropdown.Item>
+                            </Dropdown.Menu>
+                        </Dropdown>
+                        {profile && avatar}
+                    </div>
                 </Container>
             </Navbar>
         </>

@@ -2,11 +2,66 @@
 .app-navbar {
     background: #000;
     height: 60px;
+    padding: 0;
 }
-.app-navbar .navbar-brand { font-weight: 800; }
+.app-navbar .container-fluid {
+    flex-wrap: nowrap;       /* Bootstrap lets this wrap by default */
+    padding: 0 12px;
+}
+.app-navbar .navbar-brand {
+    font-weight: 800;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
 .app-navbar .navbar-brand span { color: var(--green); }
 
+.app-navbar .btn {
+    white-space: nowrap;     /* stop "Join / Jam" wrapping */
+    border-radius: 999px;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
 .app-navbar .btn-outline-danger { border-radius: 999px; }
+
+.nav-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.menu-toggle {
+    background: none;
+    border: 0;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+}
+.menu-toggle::after { display: none; } /* hide Bootstrap's caret */
+
+.menu-bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.menu-toggle:hover .menu-bar,
+.menu-toggle:focus-visible .menu-bar {
+    background: var(--green);
+}
+
+/* Phones */
+@media (max-width: 480px) {
+    .app-navbar .container-fluid { padding: 0 8px; }
+    .app-navbar .navbar-brand { font-size: 1.1rem; margin-right: 4px; }
+    .app-navbar .nav { gap: 6px !important; }
+    .app-navbar .btn { padding: 4px 10px; font-size: 0.8rem; }
+}
 
 /* Layout: playlist center, search right, player bottom */
 .dashboard-container {

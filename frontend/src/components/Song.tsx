@@ -1,4 +1,6 @@
+import { GripVertical } from 'react-bootstrap-icons';
 import type { Track } from '../misc/types';
+import { useRef } from 'react';
 
 interface SongProps {
     track: Track;
@@ -12,7 +14,27 @@ interface SongProps {
 }
 
 function Song({ track, index, isDragged, isCurrent, onDragStart, onDragEnter, onDragEnd, onRemove }: SongProps) {
-    // const accessToken = useAccessToken();
+    const touchDragging = useRef(false);
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === "mouse") return; 
+        touchDragging.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        onDragStart(index);
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!touchDragging.current) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const row = el?.closest<HTMLElement>("[data-song-index]");
+        if (row) onDragEnter(Number(row.dataset.songIndex));
+    };
+
+    const endTouchDrag = () => {
+        if (!touchDragging.current) return;
+        touchDragging.current = false;
+        onDragEnd();
+    };
     
     return (
         <>
@@ -33,8 +55,18 @@ function Song({ track, index, isDragged, isCurrent, onDragStart, onDragEnter, on
                         </div>
                     </div>
 
-
                     <div className="song-actions">
+                        <div
+                            className="drag-handle"
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={endTouchDrag}
+                            onPointerCancel={endTouchDrag}
+                            aria-label="Drag to reorder"
+                        >
+                            <GripVertical size={20} />
+                        </div>
+
                         <button onClick={() => onRemove(track.id)} type="button" className="btn btn-remove">-</button>
                         {track.profileImage ? (
                         <img className="profile-image" src={track.profileImage} alt="" />

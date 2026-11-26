@@ -27,30 +27,31 @@ export default function PlaylistNavbar({ songs }: PlaylistProps)
         try {
             await navigator.clipboard.writeText(playlistId ? playlistId : "");
             setCopied(true)
+            setTimeout(() => setCopied(false), 1000);
         } catch {
             return;
         }
     };
 
     return(
-        <>
-            <div className="playlist-navbar">   
-                <Button className="btn-danger clear-playlist" 
-                    onClick={handleClear} variant="outline-danger">
-                    Clear playlist</Button>
-                <p>
-                    <span>Playlist ID:</span> {playlistId}
-                    <Button
-                        variant="link"
-                        className="p-0 align-baseline copy-button"
-                        onClick={handleCopyLink}
-                        aria-label="Copy playlist link"
-                    >
-                        {copied ? <Check2 size={22} color="green" /> 
-                        : <Link45deg size={22} />}
-                    </Button>
-                </p>
-            </div>
-        </>
+    <div className="playlist-navbar">
+        <Button className="btn-danger clear-playlist"
+            onClick={handleClear} variant="outline-danger">
+            Clear
+        </Button>
+
+        <p className="playlist-id-row">
+            <span className="playlist-id-label">Playlist ID:</span>
+            <span className="playlist-id-value" title={playlistId ?? ""}>{playlistId}</span>
+            <Button
+                variant="link"
+                className="p-0 align-baseline copy-button"
+                onClick={handleCopyLink}
+                aria-label="Copy playlist ID"
+            >
+                {copied ? <Check2 size={22} color="green" /> : <Link45deg size={22} />}
+            </Button>
+        </p>
+    </div>
     )
 };

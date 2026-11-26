@@ -84,24 +84,43 @@
 }
 .playlist-area > .btn-remove:hover { border-color: #e5484d; color: #e5484d; }
 
-.playlist-navbar
-{
+.playlist-navbar {
     display: flex;
     align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 
-.playlist-navbar p 
-{
-    margin: 10px 10px 10px;
+.playlist-navbar .clear-playlist {
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: 999px;
+}
+
+.playlist-id-row {
+    flex: 1;
+    min-width: 0;            /* required so the ID can shrink and truncate */
+    margin: 10px 0;
     display: flex;
     align-items: center;
-    gap: 10px
+    gap: 8px;
 }
 
-.playlist-navbar span
-{
+.playlist-id-label {
     font-weight: bolder;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
+
+.playlist-id-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: normal;
+}
+
+.playlist-navbar .copy-button { flex-shrink: 0; }
 
 .playlist-area,
 .search-area {
@@ -126,3 +145,32 @@
 
 /*song appear animation */
 @keyframes song-in { from { opacity: 0; transform: translateY(6px); } }
+
+/*mobile*/
+@media (max-width: 480px) {
+    .song-card { padding: 0.35rem; }
+
+    .song-info,
+    .song-img-text { gap: 0.5rem; }
+
+    .song-image { width: 36px; height: 36px; }
+    .profile-image { width: 24px; height: 24px; margin-left: 4px; }
+
+    .song-name { font-size: 0.875rem; }
+    .song-artist { font-size: 0.75rem; }
+
+    :is(.btn-play, .btn-song, .song-actions .btn-remove) {
+        width: 26px;
+        height: 26px;
+        font-size: 0.8rem;
+        border-width: 1.5px;
+    }
+
+    .playlist-navbar { gap: 8px; }
+    .playlist-navbar .clear-playlist {
+        padding: 4px 12px;
+        font-size: 0.8rem;
+    }
+    .playlist-id-row { font-size: 0.85rem; margin: 6px 0; }
+    .playlist-id-label { font-size: 0.8rem; }
+}
