@@ -28,10 +28,19 @@ export default function Player({ trackChanged }: PlayerProps) {
     const currentTrackId = useRef<string | null>(null);
     const currentUri = useRef("");
     const progressMs = useRef(0);
+    const progressAt = useRef(0);  
+    const isPlaying = useRef(false);
+
+
     const lastProgressSent = useRef(0);
     const lastRemoteAt = useRef(0);
     const joined = useRef(false);
     const firstSongsRun = useRef(true);
+
+    const getCurrentProgress = () =>
+    isPlaying.current
+        ? progressMs.current + (Date.now() - progressAt.current)
+        : progressMs.current;
 
     // Plays from other users go through here so we can tell them from our own
     const setPlayFromSocket: Dispatch<SetStateAction<boolean>> = (value) => {
@@ -65,12 +74,6 @@ export default function Player({ trackChanged }: PlayerProps) {
     // Playlist changed: re-issue play at the same track/position so the player sees the new song
     useEffect(() => {
         //TODO: AVOID resetting player at beginning
-
-
-
-
-        
-
         if (firstSongsRun.current) {
             firstSongsRun.current = false;
             return;
@@ -84,7 +87,7 @@ export default function Player({ trackChanged }: PlayerProps) {
                 body: JSON.stringify({
                     context_uri: `spotify:playlist:${playlistId}`,
                     offset: { uri: currentUri.current },
-                    position_ms: progressMs.current,
+                    position_ms: Math.round(getCurrentProgress()),
                 }),
             });
         }, 1000);
@@ -116,6 +119,10 @@ export default function Player({ trackChanged }: PlayerProps) {
     const handleCallback = (state: CallbackState) => {
         if (state.status === STATUS.ERROR) return console.error(state.errorType, state.error);
         if (state.deviceId) setDeviceId(state.deviceId);
+
+        progressMs.current = state.progressMs;
+        progressAt.current = Date.now();
+        isPlaying.current = state.isPlaying;
 
         switch (state.type) {
             case TYPE.PLAYER:
