@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import SpotifyPlayer, { TYPE, STATUS } from "react-spotify-web-playback";
 import type { CallbackState } from "react-spotify-web-playback";
@@ -7,26 +7,14 @@ import { useJamContext } from "../contexts/JamContext";
 import { socketEvents } from "../socket/useSocketJamEvents";
 import { usePlaylistSongs } from "../hooks/useSetPlaylist";
 import { SocketEvents } from "./SocketEvents";
+import { getSocket } from "../socket/socket";
 
 interface PlayerProps {
     trackChanged: (id: string) => void;
 }
 
-
-
-
 const PROGRESS_THROTTLE_MS = 2000;
 const RELOADS_KEY = "playerReloads";
-let reloading = false;
-
-// Reload for a fresh SDK device, at most twice in a row
-function reloadOnce() {
-    const count = Number(sessionStorage.getItem(RELOADS_KEY) ?? 0);
-    if (reloading || count >= 2) return;
-    reloading = true;
-    sessionStorage.setItem(RELOADS_KEY, String(count + 1));
-    setTimeout(() => window.location.reload(), 300); // let the pause reach the room first
-}
 
 export default function Player({ trackChanged }: PlayerProps) {
     const accessToken = useAccessToken();
@@ -34,31 +22,74 @@ export default function Player({ trackChanged }: PlayerProps) {
     const { songs } = usePlaylistSongs(playlistId);
     const { onTrackChange, onProgressChanged, onTogglePlay } = socketEvents();
 
+    const [deviceId, setDeviceId] = useState("");
     const [play, setPlay] = useState(false);
-    const lastTrackId = useRef<string | null>(null);
-    const pressedTrackId = useRef("");
+
+    const currentTrackId = useRef<string | null>(null);
+    const currentUri = useRef("");
+    const progressMs = useRef(0);
     const lastProgressSent = useRef(0);
     const lastRemoteAt = useRef(0);
-    const onPlayFailed = useRef(() => {});
+    const joined = useRef(false);
+    const firstSongsRun = useRef(true);
 
-    // New array only when the URIs change, so play isn't re-issued
-    const urisKey = songs.map((s) => s.uri).join(",");
-    const uris = useMemo(() => (urisKey ? urisKey.split(",") : []), [urisKey]);
-
-    // Plays from other users come through here, so we can tell them from our own
+    // Plays from other users go through here so we can tell them from our own
     const setPlayFromSocket: Dispatch<SetStateAction<boolean>> = (value) => {
         lastRemoteAt.current = Date.now();
         setPlay(value);
     };
 
-    // Our play was rejected: if WE pressed it, tell the room to stop. Then get a fresh player.
+    // Always points at the latest version, so the fetch patch below never goes stale
+    const onPlayFailed = useRef(() => {});
     onPlayFailed.current = () => {
         if (Date.now() - lastRemoteAt.current > 2000) {
             setPlay(false);
-            onTogglePlay(pressedTrackId.current, false);
+            onTogglePlay(currentTrackId.current ?? "", false);
         }
-        reloadOnce();
+        const count = Number(sessionStorage.getItem(RELOADS_KEY) ?? 0);
+        if (count < 2) {
+            sessionStorage.setItem(RELOADS_KEY, String(count + 1));
+            setTimeout(() => window.location.reload(), 300);
+        }
     };
+
+    // Join the room and ask for current playback, once per page load
+    useEffect(() => {
+        if (joined.current || !playlistId || !deviceId) return;
+        joined.current = true;
+        const socket = getSocket();
+        socket.emit("playlistJoin", playlistId);
+        socket.emit("queryPlayback", playlistId);
+    }, [deviceId, playlistId]);
+
+    // Playlist changed: re-issue play at the same track/position so the player sees the new song
+    useEffect(() => {
+        //TODO: AVOID resetting player at beginning
+
+
+
+
+        
+
+        if (firstSongsRun.current) {
+            firstSongsRun.current = false;
+            return;
+        }
+        if (!play || !deviceId || !currentUri.current) return;
+
+        const id = setTimeout(() => {
+            fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
+                method: "PUT",
+                headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    context_uri: `spotify:playlist:${playlistId}`,
+                    offset: { uri: currentUri.current },
+                    position_ms: progressMs.current,
+                }),
+            });
+        }, 1000);
+        return () => clearTimeout(id);
+    }, [songs.length]);
 
     // The library doesn't report a failed play, so watch for the 404 ourselves
     useEffect(() => {
@@ -74,27 +105,28 @@ export default function Player({ trackChanged }: PlayerProps) {
         };
     }, []);
 
+    // Reload once on first visit for a fresh SDK device (skip if this already is a reload)
     useEffect(() => {
         const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-        if (nav?.type === "reload") return; 
-
+        if (nav?.type === "reload") return;
         const id = setTimeout(() => window.location.reload(), 300);
         return () => clearTimeout(id);
     }, []);
 
     const handleCallback = (state: CallbackState) => {
         if (state.status === STATUS.ERROR) return console.error(state.errorType, state.error);
+        if (state.deviceId) setDeviceId(state.deviceId);
 
         switch (state.type) {
             case TYPE.PLAYER:
-                pressedTrackId.current = state.track.id;
                 onTogglePlay(state.track.id, state.isPlaying);
                 setPlay(state.isPlaying);
                 break;
 
             case TYPE.TRACK:
-                if (state.track.id && state.track.id !== lastTrackId.current) {
-                    lastTrackId.current = state.track.id;
+                currentUri.current = state.track.uri;
+                if (state.track.id && state.track.id !== currentTrackId.current) {
+                    currentTrackId.current = state.track.id;
                     sessionStorage.removeItem(RELOADS_KEY);
                     trackChanged(state.track.id);
                     onTrackChange(state.track.id);
@@ -102,6 +134,7 @@ export default function Player({ trackChanged }: PlayerProps) {
                 break;
 
             case TYPE.PROGRESS: {
+                progressMs.current = state.progressMs;
                 const now = Date.now();
                 if (now - lastProgressSent.current > PROGRESS_THROTTLE_MS) {
                     lastProgressSent.current = now;
@@ -116,10 +149,14 @@ export default function Player({ trackChanged }: PlayerProps) {
 
     return (
         <>
-            <SocketEvents setPlay={setPlayFromSocket} />
+            <SocketEvents
+                setPlay={setPlayFromSocket}
+                deviceId={deviceId}
+                currentTrackId={currentTrackId}
+            />
             <SpotifyPlayer
                 token={accessToken}
-                uris={uris}
+                uris={playlistId ? `spotify:playlist:${playlistId}` : []}
                 play={play}
                 callback={handleCallback}
                 initialVolume={50}

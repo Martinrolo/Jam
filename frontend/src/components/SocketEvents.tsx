@@ -1,5 +1,5 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { fetchPlayback, useGetPlayback, useProgressChange, useTrackChange } from "../hooks/usePlaybackEvents";
+import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { fetchPlayback, useProgressChange, useSetPlayback, useTrackChange } from "../hooks/usePlaybackEvents";
 import { getSocket } from "../socket/socket";
 import { playlistKey } from "../hooks/useSetPlaylist";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,11 +9,15 @@ import { useAccessToken } from "../contexts/AuthContext";
 
 interface SocketEventsProps {
     setPlay: Dispatch<SetStateAction<boolean>>;
+    deviceId: string;
+    currentTrackId: RefObject<string | null>;
 }
 
-export function SocketEvents({ setPlay } : SocketEventsProps) {
+export function SocketEvents({ setPlay, deviceId, currentTrackId } : SocketEventsProps) {
     const { mutate: changeTrack } = useTrackChange();
     const { mutate: changeProgress } = useProgressChange();
+    const { mutate: setPlayback } = useSetPlayback();
+
     const { playlistId } = useJamContext();
     const accessToken = useAccessToken();
     const queryClient = useQueryClient();
@@ -24,9 +28,7 @@ export function SocketEvents({ setPlay } : SocketEventsProps) {
         const onRemoteToggle = (track: string, isPlaying: boolean) => {
             console.log("EVENT RECEIVED: TOGGLE PLAY")
             console.log(track)
-            console.log(isPlaying)
 
-            //TODO: Play via API call?
             setPlay(isPlaying);
         };
 
@@ -37,40 +39,51 @@ export function SocketEvents({ setPlay } : SocketEventsProps) {
 
         const onRemoteTrackChanged = (trackId: string) => {
             console.log("EVENT RECEIVED: TRACK CHANGED", trackId);
+
+            if (trackId === currentTrackId.current)
+            {
+                console.log("TRACK IS SAME, NOT CHANGING")
+                return;  
+            } 
+
             const songs = queryClient.getQueryData<Track[]>(playlistKey(playlistId)) ?? [];
             changeTrack({ trackId, uris: songs.map((s) => s.uri) });
         };
 
-        const onPlaylistUpdated = () => {
+        const onRemotePlaylistUpdated = () => {
+            //TODO: fix bug that restarts playlist for other person
+
             console.log("EVENT RECEIVED: PLAYLIST UPDATED");
             queryClient.invalidateQueries({ queryKey: playlistKey(playlistId) });
         };
 
-        const onQueryPlayback = async () => {
+        const onRemoteQueryPlayback = async () => {
             console.log("EVENT RECEIVED: GUEST MADE QUERY PLAYBACK");
 
+            //Fetch playback data to send it to other guests
             const playbackData = await fetchPlayback(accessToken);
             console.log(playbackData)
-
-            //TODO: Set that playback to THIS user as well before emitting it
-
             socket.emit("playbackData", playlistId, playbackData) 
         }
 
-        const onPlaybackData = async(playbackData: PlaybackState) => {
+        const onRemotePlaybackData = async(playbackData: PlaybackState) => {
             console.log("EVENT RECEIVED: GUEST RECEIVED PLAYBACK DATA")
             console.log(playbackData)
             //TODO: call fct set playback
 
-
+            console.log("DEVICE ID TO SET PLAYBACK DATA: " + deviceId)
+            if(playbackData != null)
+            {
+                setPlayback({ playbackData, deviceId });
+            }
         }
 
         socket.on("togglePlay", onRemoteToggle);
         socket.on("progressChanged", onRemoteProgressChanged);
         socket.on("trackChanged", onRemoteTrackChanged);
-        socket.on("playlistUpdated", onPlaylistUpdated);
-        socket.on("queryPlayback", onQueryPlayback);
-        socket.on("playbackData", onPlaybackData);
+        socket.on("playlistUpdated", onRemotePlaylistUpdated);
+        socket.on("queryPlayback", onRemoteQueryPlayback);
+        socket.on("playbackData", onRemotePlaybackData);
 
 
 
@@ -78,11 +91,11 @@ export function SocketEvents({ setPlay } : SocketEventsProps) {
             socket.off("togglePlay", onRemoteToggle);
             socket.off("progressChanged", onRemoteProgressChanged)
             socket.off("trackChanged", onRemoteTrackChanged)
-            socket.off("playlistUpdated", onPlaylistUpdated);
-            socket.off("queryPlayback", onQueryPlayback);
-            socket.off("playbackData", onPlaybackData);
+            socket.off("playlistUpdated", onRemotePlaylistUpdated);
+            socket.off("queryPlayback", onRemoteQueryPlayback);
+            socket.off("playbackData", onRemotePlaybackData);
         };
-    }, []);
+    }, [deviceId, playlistId, accessToken]);
 
     return <></>
 }

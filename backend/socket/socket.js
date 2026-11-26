@@ -7,8 +7,8 @@ export function initSocket(httpServer) {
     io = new Server(httpServer, {
         cors: {
             origin: process.env.NODE_ENV === 'production'
-                ? true                        // same origin in production
-                : 'http://localhost:5173'     // Vite dev server
+                ? true                    
+                : 'http://localhost:5173'    
         }
     })
 

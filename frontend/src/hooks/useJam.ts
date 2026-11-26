@@ -24,8 +24,6 @@ export function useJam(accessToken: string | null)
 
     const { mutateAsync: createPlaylist } = useCreatePlaylist();
     const { mutateAsync: deletePlaylist } = useDeletePlaylist();
-    
-
     useEffect(() => {
         if (!playlistId) return;
 
@@ -34,10 +32,6 @@ export function useJam(accessToken: string | null)
         socket.on("connect", join);
         if (socket.connected) join();
         else socket.connect();
-
-        //Ask for playback
-        socket.emit("queryPlayback", playlistId)
-
 
 
         return () => {
@@ -122,10 +116,7 @@ export function useJam(accessToken: string | null)
                     setPlaylistId(jam.playlistId);
                     setUserType(jam.user)
                     socket.connect();
-                    socket.emit("playlistJoin", jam.playlistId);
-
-                    //TODO: Ask for playback data on page refresh
-
+                    socket.emit("playlistJoin", jam.playlistId);                
                 } 
                 //Else it is old jam data, delete it
                 else {

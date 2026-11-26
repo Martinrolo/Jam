@@ -270,5 +270,42 @@ let playlistRouter = Router()
             res.sendStatus(500);
         }
     })
+    .put("/setPlayback", async (req, res) => {
+        const accessToken = req.body.accessToken;
+        const playbackData = req.body.playbackData;
+        const deviceId = req.body.deviceId;
+        console.log(playbackData)
+
+        try {
+            const response = await fetch(
+                `https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        uris: [playbackData.item.uri],
+                        position_ms: playbackData.progress_ms,
+
+                    }),
+                }
+            );
+
+            const body = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                console.error("Spotify error:", res.status, body);
+                return res.status(res.status).json(body);
+            }
+
+            res.json(body); 
+        } catch (err) {
+            console.error(err);
+            res.sendStatus(500);
+        }
+    })
+
 
 export { playlistRouter }

@@ -16,7 +16,6 @@ export async function getProfile(accessToken: string): Promise<Profile | null> {
         if (!res.ok) throw new Error("Server error");
 
         const data = await res.json();
-        console.log("getProfile response:", data);
 
         return {
             id: data.id,

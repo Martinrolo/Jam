@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { API } from "../misc/constants";
 import { useAccessToken } from "../contexts/AuthContext";
-import { playlistKey } from "./useSetPlaylist";
 import type { PlaybackState } from "../misc/types";
 
 export function useTrackChange() {
@@ -35,7 +34,29 @@ export function useProgressChange() {
 }
 
 
+interface SetPlaybackVars {
+    playbackData: PlaybackState;
+    deviceId: string;
+}
+
 //TODO
+export function useSetPlayback() {
+    const accessToken = useAccessToken();
+
+    //TODO: Maybe needs device ID?
+
+    return useMutation({
+        mutationFn: async ({ playbackData, deviceId } : SetPlaybackVars) => {
+            const res = await fetch(`${API}/setPlayback`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ accessToken, playbackData, deviceId }),
+            });
+            if (!res.ok) throw new Error("Failed to change progress");
+        },
+    });
+}
+
 export async function fetchPlayback(accessToken: string): Promise<PlaybackState | null> {
     const res = await fetch(`${API}/playback`, {
         headers: { Authorization: `Bearer ${accessToken}` },
