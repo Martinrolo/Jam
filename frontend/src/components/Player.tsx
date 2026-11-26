@@ -97,12 +97,32 @@ export default function Player({ trackChanged }: PlayerProps) {
     // The library doesn't report a failed play, so watch for the 404 ourselves
     useEffect(() => {
         const originalFetch = window.fetch;
+
         window.fetch = async (input, init) => {
-            const res = await originalFetch(input, init);
-            const url = input instanceof Request ? input.url : String(input);
-            if (res.status === 404 && url.includes("/v1/me/player/play")) onPlayFailed.current();
-            return res;
+            const url =
+                input instanceof Request ? input.url :
+                input instanceof URL ? input.href :
+                String(input);
+            const isPlay = url.includes("/setPlayback");
+
+            try {
+                const res = await originalFetch(input, init);
+
+                if (isPlay && !res.ok) {
+                    console.log("PLAYBACK FAILED", res.status);
+                    onPlayFailed.current();
+                }
+
+                return res;
+            } catch (err) {
+                if (isPlay) {
+                    console.log("PLAYBACK FAILED (network)", err);
+                    onPlayFailed.current();
+                }
+                throw err;
+            }
         };
+
         return () => {
             window.fetch = originalFetch;
         };

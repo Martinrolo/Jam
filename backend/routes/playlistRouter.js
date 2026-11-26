@@ -296,8 +296,8 @@ let playlistRouter = Router()
             const body = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                console.error("Spotify error:", res.status, body);
-                return res.status(res.status).json(body);
+                console.error("Spotify error:", response.status, body);
+                return res.status(response.status).json(body);
             }
 
             res.json(body); 
