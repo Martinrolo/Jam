@@ -33,7 +33,10 @@ export default function useAuth(code?: string) {
                 setAccessToken(data.accessToken);
                 setExpiresIn(data.expiresIn);
             })
-            .catch(() => setError("Session expired"));
+            .catch(() => {
+                setError("Session expired")
+                logout();
+            });
     };
 
     // First load: log in with the code, or refresh with the saved refresh token

@@ -6,8 +6,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isDev = !app.isPackaged;
 
 // Must match the redirect URI registered in your Spotify dashboard
-const REDIRECT_PREFIX = 'http://127.0.0.1:5173/';
+const REDIRECT_PREFIX = 'https://jam-6uhz.onrender.com';
 const INDEX_PATH = path.join(__dirname, '../dist/index.html');
+
+// Spotify-owned hosts that may load inside the app window
+const isAuthUrl = (url) => {
+  try {
+    const host = new URL(url).hostname;
+    return (
+      host === 'accounts.spotify.com' ||
+      host.endsWith('.spotify.com') ||
+      host.endsWith('.scdn.co')
+    );
+  } catch {
+    return false;
+  }
+};
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -46,7 +60,7 @@ function createWindow() {
     const isOwnPage = isDev
       ? url.startsWith('http://localhost:5173') || url.startsWith('http://127.0.0.1:5173')
       : url.startsWith('file://');
-    const isSpotifyLogin = url.startsWith('https://accounts.spotify.com');
+    const isSpotifyLogin = isAuthUrl(url);
 
     // Anything else opens in the user's normal browser
     if (!isOwnPage && !isSpotifyLogin) {
@@ -58,8 +72,13 @@ function createWindow() {
   win.webContents.on('will-navigate', handleNavigation);
   win.webContents.on('will-redirect', handleNavigation);
 
-  // Links that try to open a new window go to the system browser
+  // window.open / target="_blank"
   win.webContents.setWindowOpenHandler(({ url }) => {
+    // Spotify login: load it in this window instead of a new one
+    if (isAuthUrl(url)) {
+      win.loadURL(url);
+      return { action: 'deny' };
+    }
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });

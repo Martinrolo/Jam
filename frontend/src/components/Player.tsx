@@ -186,7 +186,7 @@ export default function Player({ trackChanged }: PlayerProps) {
                 uris={playlistId ? `spotify:playlist:${playlistId}` : []}
                 play={play}
                 callback={handleCallback}
-                initialVolume={50}
+                initialVolume={10}
                 styles={{
                     bgColor: "#181818",
                     color: "#b3b3b3",
