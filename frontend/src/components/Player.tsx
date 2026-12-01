@@ -73,12 +73,14 @@ export default function Player({ trackChanged }: PlayerProps) {
 
     // Playlist changed: re-issue play at the same track/position so the player sees the new song
     useEffect(() => {
-        //TODO: AVOID resetting player at beginning
         if (firstSongsRun.current) {
             firstSongsRun.current = false;
             return;
         }
         if (!play || !deviceId || !currentUri.current) return;
+
+        console.log("NEW SONGS:")
+        console.log(songs)
 
         const id = setTimeout(() => {
             fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
@@ -92,7 +94,7 @@ export default function Player({ trackChanged }: PlayerProps) {
             });
         }, 1000);
         return () => clearTimeout(id);
-    }, [songs.length]);
+    }, [songs]);
 
     // The library doesn't report a failed play, so watch for the 404 ourselves
     useEffect(() => {
@@ -137,6 +139,10 @@ export default function Player({ trackChanged }: PlayerProps) {
     }, []);
 
     const handleCallback = (state: CallbackState) => {
+
+        //TODO: En cas d'erreur, refresh
+
+
         if (state.status === STATUS.ERROR) return console.error(state.errorType, state.error);
         if (state.deviceId) setDeviceId(state.deviceId);
 
